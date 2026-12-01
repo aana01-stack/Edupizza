@@ -32,6 +32,8 @@ const pizzaToppings = pizza.querySelector('.pizza-toppings');
 const feedback = document.getElementById('feedback');
 const forno = document.getElementById('forno');
 const pizzaForno = document.getElementById('pizza-forno');
+const pizzaEsteira = document.getElementById('pizza-esteira');
+const medidorForno = document.querySelector('.medidor');
 const barraForno = document.getElementById('barra-forno');
 const textoForno = document.getElementById('texto-forno');
 const tituloEntrega = document.getElementById('titulo-entrega');
@@ -278,8 +280,12 @@ function verificarResposta(opcaoEscolhida, botaoClicado, icone, ponto) {
 function assarPizza() {
     mostrarTela('forno');
     forno.className = 'forno assando';
-    pizzaForno.style.backgroundColor = '';
+    medidorForno.classList.remove('quase-pronto');
+    pizzaForno.style.backgroundColor = '#f2c14e';
+    pizzaEsteira.style.left = '0%';
+    pizzaEsteira.style.backgroundColor = '#f2c14e';
     barraForno.style.width = '0%';
+    barraForno.style.background = '#4caf50';
     textoForno.textContent = 'Assando...';
 
     let progresso = 0;
@@ -287,6 +293,17 @@ function assarPizza() {
     timerForno = window.setInterval(() => {
         progresso += 4;
         barraForno.style.width = `${progresso}%`;
+        pizzaEsteira.style.left = `${progresso}%`;
+
+        let corMassa = '#f2c14e';
+        if (progresso >= 75) {
+            corMassa = acertou ? '#d9822b' : '#7a4a22';
+        } else if (progresso >= 40) {
+            corMassa = '#e9a13c';
+        }
+        pizzaForno.style.backgroundColor = corMassa;
+        pizzaEsteira.style.backgroundColor = corMassa;
+
         if (progresso < 60) {
             barraForno.style.background = '#4caf50';
         } else if (progresso < 85) {
@@ -294,6 +311,13 @@ function assarPizza() {
         } else {
             barraForno.style.background = '#e74c3c';
         }
+        medidorForno.classList.toggle('quase-pronto', progresso >= 75);
+        textoForno.textContent = progresso < 40
+            ? 'Assando...'
+            : progresso < 75
+                ? 'Quase pronto...'
+                : 'Fique de olho!';
+
         if (progresso >= 100) {
             window.clearInterval(timerForno);
             finalizarForno();
@@ -303,11 +327,19 @@ function assarPizza() {
 
 function finalizarForno() {
     forno.classList.remove('assando');
+    medidorForno.classList.remove('quase-pronto');
+    barraForno.style.width = '100%';
+    pizzaEsteira.style.left = '100%';
+
     if (acertou) {
         forno.classList.add('pronto');
+        pizzaForno.style.backgroundColor = '#f39c12';
+        pizzaEsteira.style.backgroundColor = '#f39c12';
         textoForno.textContent = 'Pizza pronta!';
     } else {
         forno.classList.add('queimado');
+        pizzaForno.style.backgroundColor = '#333';
+        pizzaEsteira.style.backgroundColor = '#333';
         textoForno.textContent = 'Pizza queimada!';
     }
     window.setTimeout(prepararEntrega, ESPERA_ENTREGA);
