@@ -9,7 +9,15 @@ const TIPOS_TOPPING = {
     '🧀': 'queijo',
     '🍄': 'cogumelo',
     '🍕': 'pepperoni',
-    '🍍': 'abacaxi'
+    '🍍': 'abacaxi',
+    '🧅': 'cebola',
+    '🫒': 'azeitona',
+    '🫑': 'pimentao',
+    '🥓': 'bacon',
+    '🍗': 'frango',
+    '🌭': 'salsicha',
+    '🥬': 'rucula',
+    '🐟': 'anchova'
 };
 
 const BASE_RECEITA = [
@@ -23,6 +31,21 @@ const DECORACOES = [
     { id: 'uniforme', nome: 'Uniforme azul', preco: 60 },
     { id: 'fliperama', nome: 'Fliperama rosa', preco: 80 }
 ];
+
+const TOPPINGS_LOJA = [
+    { id: 'salsicha', icone: '🌭', nome: 'Salsicha', preco: 10 },
+    { id: 'azeitona', icone: '🫒', nome: 'Azeitona', preco: 15 },
+    { id: 'bacon', icone: '🥓', nome: 'Bacon', preco: 20 },
+    { id: 'rucula', icone: '🥬', nome: 'Rúcula', preco: 25 }
+];
+
+const NOMES_MATERIA = {
+    matematica: 'Matemática',
+    portugues: 'Português',
+    ciencia: 'Ciência',
+    geografia: 'Geografia',
+    logica: 'Lógica'
+};
 
 const telas = {
     menu: document.getElementById('tela-menu'),
@@ -43,6 +66,7 @@ const textoPedidoCozinha = document.getElementById('texto-pedido-cozinha');
 const estadoReceita = document.getElementById('estado-receita');
 const baseIngredientes = document.getElementById('base-ingredientes');
 const containerIngredientes = document.getElementById('ingredientes');
+const extrasIngredientes = document.getElementById('extras-ingredientes');
 const btnAssar = document.getElementById('btn-assar');
 const instrucaoMontagem = document.getElementById('instrucao-montagem');
 const fantasmaIngrediente = document.getElementById('ingrediente-fantasma');
@@ -75,9 +99,13 @@ const btnVoltarDecorar = document.getElementById('btn-voltar-decorar');
 const btnLimparErros = document.getElementById('btn-limpar-erros');
 const listaErros = document.getElementById('lista-erros');
 const listaDecoracoes = document.getElementById('lista-decoracoes');
+const listaToppings = document.getElementById('lista-toppings');
+const materiasLista = document.getElementById('materias-lista');
 const moedasDecor = document.getElementById('moedas-decor');
 const recordeValor = document.getElementById('recorde-valor');
 const medalhasLista = document.getElementById('medalhas-lista');
+const materiasMenu = document.getElementById('materias-menu');
+const barrasPaciencia = document.querySelectorAll('.paciencia-barra');
 
 const decoracoesNaLoja = {
     cartaz: document.getElementById('decor-cartaz'),
@@ -111,24 +139,32 @@ let diaAtual = 1;
 let metaMoedas = 30;
 let acertou = false;
 let respostaCorreta = false;
-let fornoInterrompido = false;
 let progressoForno = 0;
-let motivoEntrega = '';
 let timerForno = null;
 let timerShaker = null;
 let ingredienteSelecionado = null;
 let arrasteAtivo = null;
 let ingredientesNoPrato = [];
-let respostaEscolhida = null;
+let respostasEscolhidas = [];
+let respostasNecessarias = [];
+let paciencia = 100;
+let timerPaciencia = null;
+let ultimaGorjeta = 0;
 let contextoAudio = null;
 let somAtivo = lerDado('edupizzaria_som', true) !== false;
 let moedasGuardadas = Number(lerDado('edupizzaria_moedas', 0)) || 0;
 let recorde = Number(lerDado('edupizzaria_recorde', 0)) || 0;
 let medalhas = lerDado('edupizzaria_medalhas', []);
 let decoracoesCompradas = lerDado('edupizzaria_decoracoes', []);
+let acertosPorMateria = lerDado('edupizzaria_acertos_materia', {});
+let medalhasMateria = lerDado('edupizzaria_medalhas_materia', []);
+let toppingsDesbloqueados = lerDado('edupizzaria_toppings', []);
 
 if (!Array.isArray(medalhas)) medalhas = [];
 if (!Array.isArray(decoracoesCompradas)) decoracoesCompradas = [];
+if (!Array.isArray(medalhasMateria)) medalhasMateria = [];
+if (!Array.isArray(toppingsDesbloqueados)) toppingsDesbloqueados = [];
+if (!acertosPorMateria || typeof acertosPorMateria !== 'object') acertosPorMateria = {};
 
 function tocarSom(tipo) {
     if (!somAtivo) return;
@@ -301,6 +337,7 @@ function finalizarArraste(evento) {
 }
 
 function possuiEtapa(id) {
+    if (id === 'resposta') return respostasEscolhidas.length >= respostasNecessarias.length;
     return ingredientesNoPrato.some(botao => botao.dataset.id === id);
 }
 
@@ -309,7 +346,7 @@ function atualizarEstadoReceita() {
     const etapas = [
         { id: 'molho', nome: 'Molho' },
         { id: 'queijo', nome: 'Queijo' },
-        { id: 'resposta', nome: 'Resposta' }
+        { id: 'resposta', nome: `Resposta ${respostasEscolhidas.length}/${respostasNecessarias.length}` }
     ];
     etapas.forEach(etapa => {
         const selo = document.createElement('span');
@@ -327,7 +364,7 @@ function atualizarInstrucao() {
     } else if (!possuiEtapa('queijo')) {
         instrucaoMontagem.textContent = 'Agora coloque o queijo';
     } else if (!possuiEtapa('resposta')) {
-        instrucaoMontagem.textContent = 'Escolha o ingrediente que responde ao pedido';
+        instrucaoMontagem.textContent = `Escolha ${respostasNecessarias.length} ingredientes da resposta`;
     } else {
         instrucaoMontagem.textContent = 'Pizza montada! Leve ao forno';
     }
@@ -378,6 +415,7 @@ function montarCozinha() {
     pizzaShaker.classList.remove('ativo');
     baseIngredientes.innerHTML = '';
     containerIngredientes.innerHTML = '';
+    extrasIngredientes.innerHTML = '';
     pizzaToppings.innerHTML = '';
     pizza.className = 'pizza pizza-vazia';
     feedback.textContent = '';
@@ -385,32 +423,46 @@ function montarCozinha() {
     instrucaoMontagem.textContent = 'Monte: molho, queijo e resposta';
     btnAssar.disabled = true;
     ingredientesNoPrato = [];
-    respostaEscolhida = null;
+    respostasEscolhidas = [];
+    respostasNecessarias = [perguntaAtual.correta, ...(perguntaAtual.complementos || []).map(indice => perguntaAtual.opcoes[indice])];
 
     BASE_RECEITA.forEach(item => {
         criarBotaoIngrediente(baseIngredientes, item.id, '', item.icone, item.nome, item.topping);
     });
 
-    const opcoes = shuffle(perguntaAtual.opcoes);
-    const ingredientes = shuffle(perguntaAtual.ingredientes);
-    opcoes.forEach((opcao, indice) => {
-        const partes = ingredientes[indice].split(' ');
-        const icone = partes.shift();
-        const nome = partes.join(' ');
-        criarBotaoIngrediente(
-            containerIngredientes,
-            'resposta',
-            opcao,
-            icone,
-            nome,
-            TIPOS_TOPPING[icone] || 'pepperoni'
+    shuffle(perguntaAtual.opcoes.map((opcao, indice) => ({ opcao, ingrediente: perguntaAtual.ingredientes[indice] })))
+        .forEach(par => {
+            const partes = par.ingrediente.split(' ');
+            const icone = partes.shift();
+            const nome = partes.join(' ');
+            const botao = criarBotaoIngrediente(
+                containerIngredientes,
+                'resposta',
+                par.opcao,
+                icone,
+                nome,
+                TIPOS_TOPPING[icone] || 'pepperoni'
+            );
+            botao.dataset.chave = String(par.opcao);
+        });
+
+    TOPPINGS_LOJA.filter(item => toppingsDesbloqueados.includes(item.id)).forEach(item => {
+        const botao = criarBotaoIngrediente(
+            extrasIngredientes,
+            'extra',
+            '',
+            item.icone,
+            item.nome,
+            TIPOS_TOPPING[item.icone] || item.id
         );
+        botao.dataset.chave = `extra-${item.id}`;
     });
+
     atualizarEstadoReceita();
     atualizarInstrucao();
 }
 
-function adicionarToppings(tipo, ponto, quantidade, origem) {
+function adicionarToppings(tipo, ponto, quantidade, origem, chave = '') {
     const aneis = quantidade === 5
         ? [{ raio: 56, quantidade: 5 }]
         : [
@@ -431,6 +483,7 @@ function adicionarToppings(tipo, ponto, quantidade, origem) {
             const topping = document.createElement('span');
             topping.className = `topping topping-${tipo}`;
             topping.dataset.origem = origem;
+            topping.dataset.chave = chave;
             topping.style.left = `${113 + Math.cos(angulo) * anel.raio - 16}px`;
             topping.style.top = `${113 + Math.sin(angulo) * anel.raio - 16}px`;
             topping.style.animationDelay = `${ordem * 0.045}s`;
@@ -440,8 +493,8 @@ function adicionarToppings(tipo, ponto, quantidade, origem) {
     });
 }
 
-function removerToppings(origem) {
-    pizzaToppings.querySelectorAll(`.topping[data-origem="${origem}"]`).forEach(topping => topping.remove());
+function removerToppings(chave) {
+    pizzaToppings.querySelectorAll(`.topping[data-chave="${chave}"]`).forEach(topping => topping.remove());
 }
 
 function animarShaker(icone) {
@@ -458,13 +511,15 @@ function aplicarIngrediente(botao, ponto = null) {
     const etapa = botao.dataset.id;
 
     if (etapa === 'resposta') {
-        if (respostaEscolhida && respostaEscolhida !== botao) {
-            removerToppings('resposta');
-            respostaEscolhida.classList.remove('colocado', 'correto', 'errado');
-            const indiceAntigo = ingredientesNoPrato.indexOf(respostaEscolhida);
+        if (respostasEscolhidas.includes(botao)) return;
+        if (respostasEscolhidas.length >= respostasNecessarias.length) {
+            const antigo = respostasEscolhidas.shift();
+            removerToppings(antigo.dataset.chave);
+            antigo.classList.remove('colocado', 'correto', 'errado');
+            const indiceAntigo = ingredientesNoPrato.indexOf(antigo);
             if (indiceAntigo >= 0) ingredientesNoPrato.splice(indiceAntigo, 1);
         }
-        respostaEscolhida = botao;
+        respostasEscolhidas.push(botao);
     } else if (ingredientesNoPrato.includes(botao)) {
         return;
     }
@@ -477,7 +532,7 @@ function aplicarIngrediente(botao, ponto = null) {
     } else if (etapa === 'queijo') {
         pizza.classList.add('com-queijo');
     } else {
-        adicionarToppings(botao.dataset.topping, ponto, 13, 'resposta');
+        adicionarToppings(botao.dataset.topping, ponto, 13, etapa, botao.dataset.chave);
         animarShaker(botao.dataset.icone);
     }
 
@@ -502,9 +557,7 @@ function verificarResposta() {
     travarIngredientes();
     respostaCorreta = String(respostaEscolhida.dataset.opcao) === String(perguntaAtual.correta);
     acertou = respostaCorreta;
-    fornoInterrompido = false;
-    motivoEntrega = '';
-    pizza.classList.remove('pizza-pronta', 'pizza-crua', 'pizza-queimada');
+    pizza.classList.remove('pizza-pronta', 'pizza-queimada');
 
     if (respostaCorreta) {
         respostaEscolhida.classList.add('correto');
@@ -579,20 +632,15 @@ function pararAssar() {
 
 function finalizarForno(interrompido) {
     window.clearInterval(timerForno);
-    fornoInterrompido = interrompido;
     forno.classList.remove('assando');
     btnPararForno.disabled = true;
     btnPararForno.textContent = interrompido ? 'Pizza retirada' : 'Fim do assamento';
     medidorForno.classList.remove('quase-pronto');
-    barraForno.style.width = `${Math.min(progressoForno, 100)}%`;
-    pizzaEsteira.style.left = `${Math.min(progressoForno, 100)}%`;
+    barraForno.style.width = '100%';
+    pizzaEsteira.style.left = '100%';
 
-    const noPonto = progressoForno >= 70;
-    const ficouCrua = interrompido && !noPonto;
-    acertou = respostaCorreta && noPonto;
-    motivoEntrega = ficouCrua ? 'crua' : (respostaCorreta ? '' : 'resposta');
-
-    pizza.classList.remove('pizza-pronta', 'pizza-crua', 'pizza-queimada');
+    acertou = respostaCorreta;
+    pizza.classList.remove('pizza-pronta', 'pizza-queimada');
 
     if (acertou) {
         forno.classList.add('pronto');
@@ -600,22 +648,20 @@ function finalizarForno(interrompido) {
         pizzaEsteira.style.backgroundColor = '#f39c12';
         textoForno.textContent = 'Pizza pronta!';
         pizza.classList.add('pizza-pronta');
-        moedas += 10;
-        moedasGuardadas += 10;
+        const gorjeta = calcularGorjeta();
+        moedas += 10 + gorjeta;
+        moedasGuardadas += 10 + gorjeta;
+        ultimaGorjeta = gorjeta;
         salvarDado('edupizzaria_moedas', moedasGuardadas);
         atualizarHUD();
-    } else if (ficouCrua) {
-        forno.classList.add('cru');
-        pizzaForno.style.backgroundColor = '#e8c979';
-        pizzaEsteira.style.backgroundColor = '#e8c979';
-        textoForno.textContent = 'Pizza crua! Espere mais na próxima.';
-        pizza.classList.add('pizza-crua');
+        registrarAcertoMateria(perguntaAtual.tipo);
     } else {
         forno.classList.add('queimado');
         pizzaForno.style.backgroundColor = '#333';
         pizzaEsteira.style.backgroundColor = '#333';
         textoForno.textContent = 'Pizza queimada!';
         pizza.classList.add('pizza-queimada');
+        ultimaGorjeta = 0;
     }
 
     window.setTimeout(prepararEntrega, ESPERA_ENTREGA);
@@ -631,9 +677,11 @@ function registrarErro(pergunta) {
 }
 
 function prepararEntrega() {
+    pararPaciencia();
     if (acertou) {
         tituloEntrega.textContent = 'Pedido entregue!';
-        textoEntrega.textContent = `${perguntaAtual.cliente} adorou a resposta.`;
+        textoEntrega.textContent = `${perguntaAtual.cliente} adorou a resposta.`
+            + (ultimaGorjeta ? ` Gorjeta: +${ultimaGorjeta} 🪙.` : '');
         dicaEntrega.classList.add('oculto');
         btnExplicacao.classList.add('oculto');
         explicacaoEntrega.textContent = perguntaAtual.explicacao;
@@ -641,13 +689,9 @@ function prepararEntrega() {
         explicacaoEntrega.classList.add('correta');
         tocarSom('moeda');
     } else {
-        tituloEntrega.textContent = motivoEntrega === 'crua' ? 'Pizza crua!' : 'Pizza queimou!';
-        textoEntrega.textContent = motivoEntrega === 'crua'
-            ? `${perguntaAtual.cliente} não pode comer pizza crua. Espere a massa dourar antes de retirar.`
-            : `${perguntaAtual.cliente} ficou triste. Tente outro ingrediente!`;
-        dicaEntrega.textContent = motivoEntrega === 'crua'
-            ? 'Dica: espere o medidor chegar na faixa dourada antes de parar de assar.'
-            : perguntaAtual.dica;
+        tituloEntrega.textContent = 'Pizza queimou!';
+        textoEntrega.textContent = `${perguntaAtual.cliente} ficou triste. Tente outro ingrediente!`;
+        dicaEntrega.textContent = perguntaAtual.dica;
         dicaEntrega.classList.remove('oculto');
         btnExplicacao.classList.remove('oculto');
         explicacaoEntrega.textContent = '';
@@ -657,7 +701,7 @@ function prepararEntrega() {
     }
     clienteEntrega.className = `cliente cliente-entrega ${acertou ? 'feliz' : 'triste'}`;
 
-    moedaGanha.textContent = acertou ? '+10 🪙' : '+0 🪙';
+    moedaGanha.textContent = acertou ? `+${10 + ultimaGorjeta} 🪙` : '+0 🪙';
     const ultimoPedido = indiceAtual >= filaDeClientes.length - 1;
     btnProximo.textContent = ultimoPedido
         ? (moedas >= metaMoedas ? 'Próximo dia' : 'Tentar dia')

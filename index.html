@@ -25,6 +25,7 @@
                     <div id="menu-status" class="menu-status">
                         <span>Recorde: <strong id="recorde-valor">0</strong> moedas</span>
                         <span id="medalhas-lista">Medalhas: nenhuma</span>
+                        <span id="materias-menu">Matérias: nenhuma</span>
                     </div>
                     <div class="menu-botoes">
                         <button id="btn-iniciar" class="btn-primario">Abrir a loja</button>
@@ -42,6 +43,8 @@
                 <h2>Caderno de erros</h2>
                 <p>Reveja as perguntas que você errou.</p>
                 <div id="lista-erros" class="lista-erros"></div>
+                <h3>Desafios por matéria</h3>
+                <div id="materias-lista" class="materias-lista"></div>
                 <div class="acoes-painel">
                     <button id="btn-limpar-erros" class="btn-secundario">Limpar caderno</button>
                     <button id="btn-voltar-caderno" class="btn-primario">Voltar ao menu</button>
@@ -54,6 +57,8 @@
                 <h2>Decorar a loja</h2>
                 <p>Moedas guardadas: <strong id="moedas-decor">0</strong></p>
                 <div id="lista-decoracoes" class="lista-decoracoes"></div>
+                <h3>Ingredientes extras</h3>
+                <div id="lista-toppings" class="lista-decoracoes"></div>
                 <div class="acoes-painel">
                     <button id="btn-voltar-decorar" class="btn-primario">Voltar ao menu</button>
                 </div>
@@ -65,6 +70,7 @@
                 <div class="hud-item hud-dia"><span class="hud-icone">☀️</span>DAY <span class="hud-dia-numero">1</span></div>
                 <div class="hud-item hud-item-centro hud-pedido"><span class="hud-icone">🍕</span><span class="hud-pedido-numero">1</span></div>
                 <div class="hud-item hud-dinheiro"><span class="hud-icone">🪙</span><span class="hud-moedas">10</span></div>
+                <div class="hud-item hud-paciencia"><span class="hud-icone">⏳</span><span class="paciencia"><span class="paciencia-barra"></span></span></div>
             </header>
             <div class="cena-loja">
                 <div id="meta-dia" class="meta-dia">Meta do dia: 30 🪙</div>
@@ -151,6 +157,7 @@
                 <div class="hud-item hud-dia"><span class="hud-icone">☀️</span>DAY <span class="hud-dia-numero">1</span></div>
                 <div class="hud-item hud-item-centro hud-pedido"><span class="hud-icone">🍕</span><span class="hud-pedido-numero">1</span></div>
                 <div class="hud-item hud-dinheiro"><span class="hud-icone">🪙</span><span class="hud-moedas">10</span></div>
+                <div class="hud-item hud-paciencia"><span class="hud-icone">⏳</span><span class="paciencia"><span class="paciencia-barra"></span></span></div>
             </header>
             <div class="cozinha">
                 <div class="azulejo"></div>
@@ -178,6 +185,8 @@
                             <div id="base-ingredientes" class="grupo-ingredientes"></div>
                             <div class="grupo-titulo">Escolha a resposta</div>
                             <div id="ingredientes" class="grupo-ingredientes"></div>
+                            <div class="grupo-titulo">Extras da loja</div>
+                            <div id="extras-ingredientes" class="grupo-ingredientes"></div>
                         </div>
                         <button id="btn-assar" class="btn-primario btn-assar" disabled>Levar ao forno</button>
                     </div>
@@ -191,6 +200,7 @@
                 <div class="hud-item hud-dia"><span class="hud-icone">☀️</span>DAY <span class="hud-dia-numero">1</span></div>
                 <div class="hud-item hud-item-centro hud-pedido"><span class="hud-icone">🍕</span><span class="hud-pedido-numero">1</span></div>
                 <div class="hud-item hud-dinheiro"><span class="hud-icone">🪙</span><span class="hud-moedas">10</span></div>
+                <div class="hud-item hud-paciencia"><span class="hud-icone">⏳</span><span class="paciencia"><span class="paciencia-barra"></span></span></div>
             </header>
             <div class="cena-forno">
                 <div class="forno" id="forno">
@@ -215,6 +225,7 @@
                 <div class="hud-item hud-dia"><span class="hud-icone">☀️</span>DAY <span class="hud-dia-numero">1</span></div>
                 <div class="hud-item hud-item-centro hud-pedido"><span class="hud-icone">🍕</span><span class="hud-pedido-numero">1</span></div>
                 <div class="hud-item hud-dinheiro"><span class="hud-icone">🪙</span><span class="hud-moedas">10</span></div>
+                <div class="hud-item hud-paciencia"><span class="hud-icone">⏳</span><span class="paciencia"><span class="paciencia-barra"></span></span></div>
             </header>
             <div class="cena-entrega">
                 <div class="cliente cliente-entrega">

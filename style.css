@@ -1178,14 +1178,101 @@ button {
 
 .topping-abacaxi::after { background: #ffe58a; }
 
+.topping-cebola {
+    background: #f3e7ff;
+    border-color: #a98ac4;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.8), inset -3px -3px 6px rgba(0, 0, 0, 0.12);
+}
+
+.topping-cebola::after {
+    inset: 11px;
+    background: transparent;
+}
+
+.topping-azeitona {
+    background: #3e4a2c;
+    border-color: #25301a;
+    border-radius: 50%;
+}
+
+.topping-azeitona::after {
+    inset: 9px;
+    background: #c9432f;
+    border-radius: 50%;
+}
+
+.topping-pimentao {
+    background: #4caf50;
+    border-color: #2e7d32;
+    border-radius: 45% 55% 50% 50%;
+}
+
+.topping-pimentao::after {
+    inset: 8px;
+    background: #b7e1a1;
+    border-radius: inherit;
+}
+
+.topping-bacon {
+    background: repeating-linear-gradient(0deg, #b8483a 0 5px, #ffe0c4 5px 9px, #a63a30 9px 14px);
+    border-color: #7d2d24;
+    border-radius: 6px;
+}
+
+.topping-bacon::after {
+    inset: 4px 7px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 3px;
+}
+
+.topping-frango {
+    background: radial-gradient(circle at 35% 30%, #ffe2a4 0 18%, #e0a95f 19%);
+    border-color: #a87532;
+    border-radius: 45% 55% 40% 60%;
+}
+
+.topping-frango::after { background: #ffeec9; }
+
+.topping-salsicha {
+    background: linear-gradient(90deg, #b85b3c, #d9825b);
+    border-color: #7d3a27;
+    border-radius: 42%;
+}
+
+.topping-salsicha::after {
+    inset: 6px 4px;
+    background: rgba(255, 233, 204, 0.35);
+    border-radius: 8px;
+}
+
+.topping-rucula {
+    background: linear-gradient(135deg, #66bb6a, #2e7d32);
+    border-color: #1b5e20;
+    border-radius: 0 80% 0 80%;
+}
+
+.topping-rucula::after {
+    inset: 6px 12px 12px 6px;
+    background: rgba(220, 255, 205, 0.45);
+    border-radius: inherit;
+}
+
+.topping-anchova {
+    background: linear-gradient(135deg, #9aa7b5, #5d6b7a);
+    border-color: #3c4854;
+    border-radius: 8px 14px 8px 14px;
+}
+
+.topping-anchova::after {
+    inset: 6px 4px;
+    background: rgba(240, 248, 255, 0.35);
+    border-radius: 4px 8px 4px 8px;
+}
+
 .pizza-pronta {
     transform: scale(1.06);
     box-shadow: inset 0 -10px 20px rgba(184, 92, 11, 0.25), 0 0 26px rgba(246, 179, 82, 0.8);
-}
-
-.pizza-crua {
-    filter: saturate(0.7) brightness(1.12);
-    transform: rotate(-4deg);
 }
 
 .pizza-queimada {
@@ -1438,12 +1525,6 @@ button {
     background: #f39c12;
 }
 
-.forno.cru .pizza-forno {
-    transform: translateY(6px);
-    background: #e8c979;
-    border-color: #c99432;
-}
-
 .forno.queimado .pizza-forno {
     transform: translateY(0);
     background: #333;
@@ -1456,10 +1537,6 @@ button {
 
 .forno.pronto .forno-janela {
     box-shadow: inset 0 0 34px rgba(76, 175, 80, 0.5);
-}
-
-.forno.cru .forno-janela {
-    box-shadow: inset 0 0 34px rgba(232, 201, 121, 0.45);
 }
 
 .forno.queimado .forno-janela {
@@ -1518,11 +1595,6 @@ button {
 .forno.pronto .medidor {
     border-color: var(--verde);
     box-shadow: 0 0 16px rgba(76, 175, 80, 0.5);
-}
-
-.forno.cru .medidor {
-    border-color: #c99432;
-    box-shadow: 0 0 16px rgba(232, 201, 121, 0.5);
 }
 
 .forno.queimado .medidor {
@@ -1667,11 +1739,64 @@ button {
 
 .menu-status {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 18px;
     margin: -12px 0 16px;
     color: #7a6452;
     font-size: 16px;
     font-weight: 800;
+}
+
+.hud-paciencia {
+    min-width: 120px;
+}
+
+.paciencia {
+    display: block;
+    width: 88px;
+    height: 12px;
+    background: #3d2b21;
+    border: 3px solid #fff3d6;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.paciencia-barra {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #4caf50;
+    transition: width 0.3s, background 0.3s;
+}
+
+.materias-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.materia-item {
+    padding: 10px 12px;
+    background: #fff8e6;
+    border: 4px solid var(--laranja-claro);
+    border-radius: 12px;
+    text-align: left;
+}
+
+.materia-item strong {
+    display: block;
+    color: var(--laranja-escuro);
+    font-size: 16px;
+    margin-bottom: 3px;
+}
+
+.materia-item span {
+    display: block;
+    color: #745e4c;
+    font-size: 14px;
+    line-height: 1.3;
 }
 
 .menu-botoes {
