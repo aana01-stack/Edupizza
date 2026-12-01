@@ -3,7 +3,8 @@
 const ESPERA_MONTAGEM = 900;
 const TEMPO_FORNO = 2000;
 const ESPERA_ENTREGA = 700;
-const DIA_ATUAL = 1;
+let diaAtual = 1;
+let metaMoedas = 30;
 
 const TIPOS_TOPPING = {
     '🍅': 'tomate',
@@ -23,6 +24,9 @@ const telas = {
 
 const balaoCliente = document.getElementById('balao-cliente');
 const avatarCliente = document.getElementById('avatar-cliente');
+const nomeCliente = document.getElementById('nome-cliente');
+const metaDia = document.getElementById('meta-dia');
+const clientePedido = document.getElementById('cliente-pedido');
 const textoPedidoCozinha = document.getElementById('texto-pedido-cozinha');
 const containerIngredientes = document.getElementById('ingredientes');
 const instrucaoMontagem = document.getElementById('instrucao-montagem');
@@ -38,6 +42,7 @@ const barraForno = document.getElementById('barra-forno');
 const textoForno = document.getElementById('texto-forno');
 const tituloEntrega = document.getElementById('titulo-entrega');
 const textoEntrega = document.getElementById('texto-entrega');
+const explicacaoEntrega = document.getElementById('explicacao-entrega');
 const moedaGanha = document.getElementById('moeda-ganha');
 const btnAnotar = document.getElementById('btn-anotar');
 const btnProximo = document.getElementById('btn-proximo');
@@ -67,7 +72,7 @@ function shuffle(array) {
 
 function atualizarHUD() {
     document.querySelectorAll('.hud-dia-numero').forEach(el => {
-        el.textContent = DIA_ATUAL;
+        el.textContent = diaAtual;
     });
     document.querySelectorAll('.hud-pedido-numero').forEach(el => {
         el.textContent = indiceAtual + 1;
@@ -75,31 +80,41 @@ function atualizarHUD() {
     document.querySelectorAll('.hud-moedas').forEach(el => {
         el.textContent = moedas;
     });
+    metaDia.textContent = `Meta do dia: ${metaMoedas} 🪙`;
 }
 
 function iniciarTurno() {
-    filaDeClientes = shuffle(bancoDePerguntas);
-    indiceAtual = 0;
+    diaAtual = 1;
     moedas = 10;
+    iniciarDia();
+}
+
+function iniciarDia() {
+    metaMoedas = 20 + diaAtual * 10;
+    filaDeClientes = shuffle(
+        bancoDePerguntas.filter(pergunta => (pergunta.diaMinimo || 1) <= diaAtual)
+    ).slice(0, 3);
+    indiceAtual = 0;
     atualizarHUD();
     proximoCliente();
 }
 
 function proximoCliente() {
     if (indiceAtual >= filaDeClientes.length) {
-        alert(`Fim do turno! Você ganhou ${moedas} moedas.`);
         mostrarTela('menu');
         return;
     }
 
     perguntaAtual = filaDeClientes[indiceAtual];
     atualizarHUD();
+    nomeCliente.textContent = `${perguntaAtual.cliente} · ${perguntaAtual.personalidade}`;
     balaoCliente.textContent = perguntaAtual.pergunta;
     avatarCliente.className = `cliente tipo-${(indiceAtual % 4) + 1}`;
     mostrarTela('cliente');
 }
 
 function anotarPedido() {
+    clientePedido.textContent = `${perguntaAtual.cliente}, ${perguntaAtual.personalidade}, ${perguntaAtual.pedido}.`;
     textoPedidoCozinha.textContent = perguntaAtual.pergunta;
     montarCozinha();
     mostrarTela('cozinha');
@@ -348,13 +363,27 @@ function finalizarForno() {
 function prepararEntrega() {
     tituloEntrega.textContent = acertou ? 'Pedido entregue!' : 'Pizza queimou!';
     textoEntrega.textContent = acertou
-        ? 'O cliente adorou a resposta.'
-        : 'O cliente ficou triste. Tente outro ingrediente!';
+        ? `${perguntaAtual.cliente} adorou a resposta.`
+        : `${perguntaAtual.cliente} ficou triste. Tente outro ingrediente!`;
+    explicacaoEntrega.textContent = perguntaAtual.explicacao;
+    explicacaoEntrega.classList.toggle('correta', acertou);
+    explicacaoEntrega.classList.toggle('errada', !acertou);
     moedaGanha.textContent = acertou ? '+10 🪙' : '+0 🪙';
+    const ultimoPedido = indiceAtual >= filaDeClientes.length - 1;
+    btnProximo.textContent = ultimoPedido
+        ? (moedas >= metaMoedas ? 'Próximo dia' : 'Tentar dia')
+        : 'Próximo cliente';
     mostrarTela('entrega');
 }
 
 function proximoPedido() {
+    if (indiceAtual >= filaDeClientes.length - 1) {
+        if (moedas >= metaMoedas) {
+            diaAtual++;
+        }
+        iniciarDia();
+        return;
+    }
     indiceAtual++;
     proximoCliente();
 }

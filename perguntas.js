@@ -4,20 +4,107 @@ const bancoDePerguntas = [
         pergunta: "Quanto é 15 + 27?",
         opcoes: [32, 42, 52],
         correta: 42,
-        ingredientes: ["🍅 Tomate", "🧀 Queijo", "🍄 Cogumelo"]
+        ingredientes: ["🍅 Tomate", "🧀 Queijo", "🍄 Cogumelo"],
+        cliente: "Bolha Zap",
+        personalidade: "apressado",
+        pedido: "quer uma pizza bem rápida",
+        explicacao: "Some 15 + 27: 15 + 20 = 35 e 35 + 7 = 42.",
+        diaMinimo: 1
     },
     {
         tipo: "matematica",
         pergunta: "Se eu cortar a pizza em 8 fatias e comer 2, quantas sobram?",
         opcoes: [4, 6, 8],
         correta: 6,
-        ingredientes: ["🍅 Tomate", "🧀 Queijo", "🍄 Cogumelo"]
+        ingredientes: ["🍅 Tomate", "🧀 Queijo", "🍄 Cogumelo"],
+        cliente: "Dona Crosta",
+        personalidade: "generosa",
+        pedido: "quer dividir a pizza com a turma",
+        explicacao: "A pizza tinha 8 fatias. Você comeu 2, então 8 - 2 = 6 fatias sobraram.",
+        diaMinimo: 1
     },
     {
         tipo: "portugues",
         pergunta: "Qual dessas palavras está escrita CORRETAMENTE?",
         opcoes: ["Piza", "Pizza", "Pitsa"],
         correta: "Pizza",
-        ingredientes: ["🍕 Massa", "🧀 Queijo", "🍍 Abacaxi"]
+        ingredientes: ["🍕 Massa", "🧀 Queijo", "🍍 Abacaxi"],
+        cliente: "Lia Leitura",
+        personalidade: "caprichosa",
+        pedido: "quer a palavra mais bonita da carta",
+        explicacao: "A forma correta é pizza, com duas letras z. As outras estão erradas.",
+        diaMinimo: 1
+    },
+    {
+        tipo: "matematica",
+        pergunta: "Um cliente pagou 50 moedas numa pizza de 35. Quanto de troco?",
+        opcoes: [10, 15, 20],
+        correta: 15,
+        ingredientes: ["🍅 Tomate", "🧀 Queijo", "🍄 Cogumelo"],
+        cliente: "Sr. Troco",
+        personalidade: "econômico",
+        pedido: "quer receber o troco certinho",
+        explicacao: "Troco é o que sobra: 50 - 35 = 15 moedas.",
+        diaMinimo: 2
+    },
+    {
+        tipo: "matematica",
+        pergunta: "Uma pizza foi cortada em 8 fatias e você comeu 1/4. Quantas fatias comeu?",
+        opcoes: [2, 3, 4],
+        correta: 2,
+        ingredientes: ["🍕 Massa", "🧀 Queijo", "🍍 Abacaxi"],
+        cliente: "Professor Massa",
+        personalidade: "didático",
+        pedido: "quer uma fatia fracionada",
+        explicacao: "Um quarto de 8 é 8 ÷ 4 = 2 fatias.",
+        diaMinimo: 2
+    },
+    {
+        tipo: "portugues",
+        pergunta: "Qual palavra tem o mesmo sentido de delicioso?",
+        opcoes: ["Saboroso", "Amargo", "Queimado"],
+        correta: "Saboroso",
+        ingredientes: ["🍅 Tomate", "🧀 Queijo", "🍄 Cogumelo"],
+        cliente: "Bia Brisa",
+        personalidade: "animada",
+        pedido: "quer um elogio para o cardápio",
+        explicacao: "Delicioso quer dizer que tem bom sabor. O sinônimo é saboroso.",
+        diaMinimo: 2
+    },
+    {
+        tipo: "matematica",
+        pergunta: "Quanto é 3/4 de 20?",
+        opcoes: [12, 15, 18],
+        correta: 15,
+        ingredientes: ["🍕 Massa", "🧀 Queijo", "🍍 Abacaxi"],
+        cliente: "Nina Números",
+        personalidade: "desafiadora",
+        pedido: "quer a conta mais difícil da fila",
+        explicacao: "Um quarto de 20 é 20 ÷ 4 = 5. Três quartos são 5 × 3 = 15.",
+        diaMinimo: 3
+    },
+    {
+        tipo: "matematica",
+        pergunta: "Se 2 pizzas custam 24 moedas, quanto custa 1 pizza?",
+        opcoes: [10, 12, 14],
+        correta: 12,
+        ingredientes: ["🍅 Tomate", "🧀 Queijo", "🍄 Cogumelo"],
+        cliente: "Capitão Conta",
+        personalidade: "esperto",
+        pedido: "quer saber o preço de cada pizza",
+        explicacao: "Se 2 pizzas custam 24, uma custa 24 ÷ 2 = 12 moedas.",
+        diaMinimo: 3
+    },
+    {
+        tipo: "portugues",
+        pergunta: "Qual palavra está no plural?",
+        opcoes: ["Pizzas", "Pizza", "Forno"],
+        correta: "Pizzas",
+        ingredientes: ["🍕 Massa", "🧀 Queijo", "🍍 Abacaxi"],
+        cliente: "Verônica Verso",
+        personalidade: "poética",
+        pedido: "quer palavras no plural",
+        explicacao: "Plural indica mais de um. Pizzas é o plural de pizza.",
+        diaMinimo: 3
     }
 ];

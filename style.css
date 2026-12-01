@@ -1494,6 +1494,60 @@ button {
 .cliente.tipo-4 .cliente-cabeca { background: #f2d2b6; }
 .cliente.tipo-4 .cliente-corpo { background: #7b6cc4; border-color: #4e4489; }
 
+.meta-dia {
+    position: absolute;
+    z-index: 10;
+    top: 18px;
+    left: 24px;
+    padding: 8px 18px;
+    border: 4px solid var(--laranja-escuro);
+    border-radius: 999px;
+    background: var(--papel);
+    color: var(--laranja-escuro);
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.nome-cliente {
+    margin-bottom: 10px;
+    padding: 6px 18px;
+    border: 4px solid var(--tinta);
+    border-radius: 999px;
+    background: #fff5cf;
+    color: var(--laranja-escuro);
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.cliente-pedido {
+    margin: -6px 0 12px;
+    color: var(--laranja-escuro);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.explicacao-entrega {
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    border: 4px solid var(--laranja-claro);
+    border-radius: 14px;
+    background: #fff8e6;
+    color: #5d4735;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.explicacao-entrega.correta {
+    border-color: var(--verde);
+    background: #e8f7e6;
+}
+
+.explicacao-entrega.errada {
+    border-color: #e74c3c;
+    background: #fdecea;
+}
+
 @keyframes surgir {
     from { opacity: 0; transform: scale(0.98); }
     to { opacity: 1; transform: scale(1); }
@@ -1532,6 +1586,9 @@ button {
     .tablet span { font-size: 40px; }
     .btn-balcao { right: 12px; bottom: 150px; padding: 8px 14px; font-size: 16px; }
     .balao-fala { min-width: 280px; font-size: 18px; }
+    .meta-dia { top: 12px; left: 12px; font-size: 14px; }
+    .nome-cliente { font-size: 15px; }
+    .explicacao-entrega { font-size: 14px; }
     .tabua { width: 260px; height: 260px; }
     .pizza { width: 200px; height: 200px; }
     .btn-ingrediente { width: 92px; min-height: 92px; }
