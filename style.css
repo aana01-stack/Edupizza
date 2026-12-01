@@ -1004,6 +1004,7 @@ button {
 }
 
 .tabua {
+    position: relative;
     width: 320px;
     height: 320px;
     display: flex;
@@ -1020,8 +1021,12 @@ button {
     width: 250px;
     height: 250px;
     border-radius: 50%;
-    background: #f2c14e;
-    border: 12px solid var(--laranja);
+    background:
+        radial-gradient(circle at 18% 26%, rgba(255, 244, 214, 0.5) 0 5%, transparent 6%),
+        radial-gradient(circle at 76% 32%, rgba(160, 90, 30, 0.14) 0 8%, transparent 9%),
+        radial-gradient(circle at 48% 82%, rgba(160, 90, 30, 0.12) 0 7%, transparent 8%),
+        #edbd6a;
+    border: 12px solid #d98b2b;
     box-shadow: inset 0 -10px 20px rgba(184, 92, 11, 0.25);
     transition: transform 0.35s, filter 0.35s;
 }
@@ -1030,18 +1035,72 @@ button {
     position: absolute;
     inset: 10px;
     border-radius: 50%;
-    background: #d94f3d;
+    opacity: 0;
+    transform: scale(0.45);
+    background:
+        radial-gradient(circle at 30% 34%, rgba(255, 152, 112, 0.35) 0 10%, transparent 11%),
+        radial-gradient(circle at 72% 62%, rgba(255, 152, 112, 0.28) 0 13%, transparent 14%),
+        #c9432f;
+    transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+
+.pizza.com-molho .pizza-molho {
+    opacity: 1;
+    transform: scale(1);
 }
 
 .pizza-queijo {
     position: absolute;
     inset: 18px;
     border-radius: 50%;
+    opacity: 0;
+    transform: scale(0.55);
     background:
+        repeating-linear-gradient(32deg, rgba(255, 248, 190, 0.95) 0 4px, transparent 4px 11px),
         radial-gradient(circle at 25% 28%, #fff1a8 0 13%, transparent 14%),
         radial-gradient(circle at 68% 24%, #fff1a8 0 11%, transparent 12%),
         radial-gradient(circle at 45% 66%, #fff1a8 0 14%, transparent 15%),
         #f7d774;
+    transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+
+.pizza.com-queijo .pizza-queijo {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.pizza-shaker {
+    position: absolute;
+    z-index: 6;
+    left: 50%;
+    top: 6%;
+    width: 54px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 5px solid #8d6a4f;
+    border-radius: 10px 10px 16px 16px;
+    background: linear-gradient(#f8e2b8, #d9a86e);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+    font-size: 25px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -70px) rotate(-18deg);
+}
+
+.pizza-shaker::after {
+    content: '';
+    position: absolute;
+    bottom: -12px;
+    width: 44px;
+    height: 10px;
+    border-radius: 50%;
+    background: #b98e68;
+}
+
+.pizza-shaker.ativo {
+    animation: sacudir 0.62s ease-out;
 }
 
 .pizza-toppings {
@@ -1058,7 +1117,7 @@ button {
     border-radius: 50%;
     border: 3px solid #6f2018;
     box-shadow: inset -4px -4px 6px rgba(0, 0, 0, 0.25);
-    animation: aparecer 0.25s ease-out backwards;
+    animation: queda-topping 0.42s cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
 }
 
 .topping::after {
@@ -1070,11 +1129,20 @@ button {
 }
 
 .topping-tomate {
-    background: #d94f3d;
-    border-color: #9c2f24;
+    background:
+        radial-gradient(circle at 50% 50%, #ffe0a8 0 14%, transparent 15%),
+        conic-gradient(from 12deg, #e85a45 0 25%, #cf4232 0 50%, #e85a45 0 75%, #cf4232 0);
+    border-color: #a52e22;
+    border-radius: 48% 52% 46% 54%;
 }
 
-.topping-tomate::after { background: #ff8b6b; }
+.topping-tomate::after {
+    inset: 6px;
+    background:
+        radial-gradient(circle at 32% 40%, #ffe9b3 0 9%, transparent 10%),
+        radial-gradient(circle at 70% 36%, #ffe9b3 0 8%, transparent 9%),
+        radial-gradient(circle at 50% 72%, #ffe9b3 0 8%, transparent 9%);
+}
 
 .topping-queijo {
     background: #ffe08a;
@@ -1113,6 +1181,11 @@ button {
 .pizza-pronta {
     transform: scale(1.06);
     box-shadow: inset 0 -10px 20px rgba(184, 92, 11, 0.25), 0 0 26px rgba(246, 179, 82, 0.8);
+}
+
+.pizza-crua {
+    filter: saturate(0.7) brightness(1.12);
+    transform: rotate(-4deg);
 }
 
 .pizza-queimada {
@@ -1365,6 +1438,12 @@ button {
     background: #f39c12;
 }
 
+.forno.cru .pizza-forno {
+    transform: translateY(6px);
+    background: #e8c979;
+    border-color: #c99432;
+}
+
 .forno.queimado .pizza-forno {
     transform: translateY(0);
     background: #333;
@@ -1377,6 +1456,10 @@ button {
 
 .forno.pronto .forno-janela {
     box-shadow: inset 0 0 34px rgba(76, 175, 80, 0.5);
+}
+
+.forno.cru .forno-janela {
+    box-shadow: inset 0 0 34px rgba(232, 201, 121, 0.45);
 }
 
 .forno.queimado .forno-janela {
@@ -1404,6 +1487,19 @@ button {
     border-radius: 999px;
 }
 
+.medidor::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 3px;
+    right: 3px;
+    bottom: 3px;
+    width: 28%;
+    border-radius: 999px;
+    background: repeating-linear-gradient(45deg, rgba(255, 241, 168, 0.55) 0 6px, rgba(76, 175, 80, 0.35) 6px 12px);
+    pointer-events: none;
+}
+
 .medidor::after {
     content: '';
     position: absolute;
@@ -1422,6 +1518,11 @@ button {
 .forno.pronto .medidor {
     border-color: var(--verde);
     box-shadow: 0 0 16px rgba(76, 175, 80, 0.5);
+}
+
+.forno.cru .medidor {
+    border-color: #c99432;
+    box-shadow: 0 0 16px rgba(232, 201, 121, 0.5);
 }
 
 .forno.queimado .medidor {
@@ -1458,6 +1559,12 @@ button {
 
 .forno.assando .pizza-esteira {
     animation: pulsar-esteira 0.6s ease-in-out infinite alternate;
+}
+
+.btn-parar-forno {
+    margin-top: 2px;
+    padding: 8px 20px;
+    font-size: 15px;
 }
 
 @keyframes pulsar-esteira {
@@ -1829,6 +1936,20 @@ button {
     to { transform: scale(1); opacity: 1; }
 }
 
+@keyframes queda-topping {
+    0% { opacity: 0; transform: translateY(-90px) scale(0.4) rotate(-20deg); }
+    70% { opacity: 1; transform: translateY(3px) scale(1.08) rotate(4deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+
+@keyframes sacudir {
+    0% { opacity: 0; transform: translate(-50%, -70px) rotate(-18deg); }
+    28% { opacity: 1; transform: translate(-50%, -10px) rotate(9deg); }
+    55% { opacity: 1; transform: translate(-50%, -26px) rotate(-8deg); }
+    78% { opacity: 1; transform: translate(-50%, -12px) rotate(6deg); }
+    100% { opacity: 0; transform: translate(-50%, -80px) rotate(0); }
+}
+
 @media (max-width: 760px) {
     .hud-item { min-width: 110px; font-size: 16px; }
     .menu-conteudo { padding: 32px 30px; }
@@ -1853,6 +1974,7 @@ button {
     .mesa { transform: scale(0.5); }
     .tabua { width: 260px; height: 260px; }
     .pizza { width: 200px; height: 200px; }
+    .pizza-shaker { width: 44px; height: 50px; font-size: 21px; }
     .bandeja { padding: 6px 8px; gap: 3px; }
     .btn-ingrediente { width: 78px; min-height: 74px; }
     .btn-ingrediente .rotulo { font-size: 11px; }
@@ -1863,6 +1985,7 @@ button {
     .comanda { width: 200px; }
     .forno { width: 340px; }
     .forno-janela { width: 260px; }
+    .btn-parar-forno { padding: 6px 14px; font-size: 13px; }
     .cena-entrega { gap: 20px; }
     .comanda-entrega { width: 320px; }
 }

@@ -13,8 +13,8 @@ const TIPOS_TOPPING = {
 };
 
 const BASE_RECEITA = [
-    { id: 'molho', nome: 'Molho de tomate', icone: '🍅', topping: 'tomate' },
-    { id: 'queijo', nome: 'Queijo', icone: '🧀', topping: 'queijo' }
+    { id: 'molho', nome: 'Espalhar molho', icone: '🥄', topping: 'tomate' },
+    { id: 'queijo', nome: 'Polvilhar queijo', icone: '🧀', topping: 'queijo' }
 ];
 
 const DECORACOES = [
@@ -48,6 +48,7 @@ const instrucaoMontagem = document.getElementById('instrucao-montagem');
 const fantasmaIngrediente = document.getElementById('ingrediente-fantasma');
 const pizza = document.getElementById('pizza');
 const pizzaToppings = pizza.querySelector('.pizza-toppings');
+const pizzaShaker = document.getElementById('pizza-shaker');
 const feedback = document.getElementById('feedback');
 const forno = document.getElementById('forno');
 const pizzaForno = document.getElementById('pizza-forno');
@@ -55,6 +56,7 @@ const pizzaEsteira = document.getElementById('pizza-esteira');
 const medidorForno = document.querySelector('.medidor');
 const barraForno = document.getElementById('barra-forno');
 const textoForno = document.getElementById('texto-forno');
+const btnPararForno = document.getElementById('btn-parar-forno');
 const tituloEntrega = document.getElementById('titulo-entrega');
 const textoEntrega = document.getElementById('texto-entrega');
 const dicaEntrega = document.getElementById('dica-entrega');
@@ -108,7 +110,12 @@ let moedas = 10;
 let diaAtual = 1;
 let metaMoedas = 30;
 let acertou = false;
+let respostaCorreta = false;
+let fornoInterrompido = false;
+let progressoForno = 0;
+let motivoEntrega = '';
 let timerForno = null;
+let timerShaker = null;
 let ingredienteSelecionado = null;
 let arrasteAtivo = null;
 let ingredientesNoPrato = [];
@@ -367,6 +374,8 @@ function criarBotaoIngrediente(container, id, opcao, icone, nome, topping) {
 function montarCozinha() {
     limparSelecao();
     limparArraste();
+    window.clearTimeout(timerShaker);
+    pizzaShaker.classList.remove('ativo');
     baseIngredientes.innerHTML = '';
     containerIngredientes.innerHTML = '';
     pizzaToppings.innerHTML = '';
@@ -435,6 +444,15 @@ function removerToppings(origem) {
     pizzaToppings.querySelectorAll(`.topping[data-origem="${origem}"]`).forEach(topping => topping.remove());
 }
 
+function animarShaker(icone) {
+    window.clearTimeout(timerShaker);
+    pizzaShaker.textContent = icone;
+    pizzaShaker.classList.remove('ativo');
+    void pizzaShaker.offsetWidth;
+    pizzaShaker.classList.add('ativo');
+    timerShaker = window.setTimeout(() => pizzaShaker.classList.remove('ativo'), 620);
+}
+
 function aplicarIngrediente(botao, ponto = null) {
     if (!botao || botao.disabled) return;
     const etapa = botao.dataset.id;
@@ -453,7 +471,16 @@ function aplicarIngrediente(botao, ponto = null) {
 
     ingredientesNoPrato.push(botao);
     botao.classList.add('colocado');
-    adicionarToppings(botao.dataset.topping, ponto, etapa === 'resposta' ? 13 : 5, etapa);
+
+    if (etapa === 'molho') {
+        pizza.classList.add('com-molho');
+    } else if (etapa === 'queijo') {
+        pizza.classList.add('com-queijo');
+    } else {
+        adicionarToppings(botao.dataset.topping, ponto, 13, 'resposta');
+        animarShaker(botao.dataset.icone);
+    }
+
     limparSelecao();
     limparArraste();
     tocarSom('colocar');
@@ -473,25 +500,23 @@ function travarIngredientes() {
 function verificarResposta() {
     if (!respostaEscolhida) return;
     travarIngredientes();
-    acertou = String(respostaEscolhida.dataset.opcao) === String(perguntaAtual.correta);
+    respostaCorreta = String(respostaEscolhida.dataset.opcao) === String(perguntaAtual.correta);
+    acertou = respostaCorreta;
+    fornoInterrompido = false;
+    motivoEntrega = '';
+    pizza.classList.remove('pizza-pronta', 'pizza-crua', 'pizza-queimada');
 
-    if (acertou) {
+    if (respostaCorreta) {
         respostaEscolhida.classList.add('correto');
-        pizza.classList.add('pizza-pronta');
-        feedback.textContent = 'Delícia! Pizza pronta para o forno.';
+        feedback.textContent = 'Ingrediente certo! Agora espere a pizza dourar no forno.';
         feedback.style.color = '#2e7d32';
-        moedas += 10;
-        moedasGuardadas += 10;
-        salvarDado('edupizzaria_moedas', moedasGuardadas);
-        atualizarHUD();
-        instrucaoMontagem.textContent = 'Ingrediente colocado! Indo ao forno...';
+        instrucaoMontagem.textContent = 'Resposta anotada! Indo ao forno...';
         tocarSom('acerto');
     } else {
         respostaEscolhida.classList.add('errado');
-        pizza.classList.add('pizza-queimada');
-        feedback.textContent = 'Ops! Esse ingrediente queimou a pizza...';
+        feedback.textContent = 'Esse ingrediente não responde ao pedido. Vamos assar para conferir!';
         feedback.style.color = '#c0392b';
-        instrucaoMontagem.textContent = 'Ingrediente queimou! Indo ao forno...';
+        instrucaoMontagem.textContent = 'Ingrediente duvidoso! Indo ao forno...';
         registrarErro(perguntaAtual);
         tocarSom('erro');
     }
@@ -502,7 +527,10 @@ function verificarResposta() {
 function assarPizza() {
     mostrarTela('forno');
     forno.className = 'forno assando';
+    btnPararForno.disabled = false;
+    btnPararForno.textContent = 'Parar de assar';
     medidorForno.classList.remove('quase-pronto');
+    progressoForno = 0;
     pizzaForno.style.backgroundColor = '#f2c14e';
     pizzaEsteira.style.left = '0%';
     pizzaEsteira.style.backgroundColor = '#f2c14e';
@@ -510,60 +538,86 @@ function assarPizza() {
     barraForno.style.background = '#4caf50';
     textoForno.textContent = 'Assando...';
 
-    let progresso = 0;
     window.clearInterval(timerForno);
     timerForno = window.setInterval(() => {
-        progresso += 4;
-        barraForno.style.width = `${progresso}%`;
-        pizzaEsteira.style.left = `${progresso}%`;
+        progressoForno += 4;
+        barraForno.style.width = `${progressoForno}%`;
+        pizzaEsteira.style.left = `${progressoForno}%`;
 
-        let corMassa = '#f2c14e';
-        if (progresso >= 75) {
-            corMassa = acertou ? '#d9822b' : '#7a4a22';
-        } else if (progresso >= 40) {
-            corMassa = '#e9a13c';
-        }
+        const corMassa = progressoForno >= 75
+            ? '#d9822b'
+            : progressoForno >= 40
+                ? '#e9a13c'
+                : '#f2c14e';
         pizzaForno.style.backgroundColor = corMassa;
         pizzaEsteira.style.backgroundColor = corMassa;
 
-        if (progresso < 60) {
+        if (progressoForno < 60) {
             barraForno.style.background = '#4caf50';
-        } else if (progresso < 85) {
+        } else if (progressoForno < 85) {
             barraForno.style.background = '#f6b352';
         } else {
             barraForno.style.background = '#e74c3c';
         }
-        medidorForno.classList.toggle('quase-pronto', progresso >= 75);
-        textoForno.textContent = progresso < 40
+        medidorForno.classList.toggle('quase-pronto', progressoForno >= 70);
+        textoForno.textContent = progressoForno < 40
             ? 'Assando...'
-            : progresso < 75
-                ? 'Quase pronto...'
-                : 'Fique de olho!';
+            : progressoForno < 70
+                ? 'Quase no ponto...'
+                : 'Pode parar de assar!';
 
-        if (progresso >= 100) {
-            window.clearInterval(timerForno);
-            finalizarForno();
+        if (progressoForno >= 100) {
+            finalizarForno(false);
         }
     }, TEMPO_FORNO / 25);
 }
 
-function finalizarForno() {
+function pararAssar() {
+    if (!forno.classList.contains('assando')) return;
+    finalizarForno(true);
+}
+
+function finalizarForno(interrompido) {
+    window.clearInterval(timerForno);
+    fornoInterrompido = interrompido;
     forno.classList.remove('assando');
+    btnPararForno.disabled = true;
+    btnPararForno.textContent = interrompido ? 'Pizza retirada' : 'Fim do assamento';
     medidorForno.classList.remove('quase-pronto');
-    barraForno.style.width = '100%';
-    pizzaEsteira.style.left = '100%';
+    barraForno.style.width = `${Math.min(progressoForno, 100)}%`;
+    pizzaEsteira.style.left = `${Math.min(progressoForno, 100)}%`;
+
+    const noPonto = progressoForno >= 70;
+    const ficouCrua = interrompido && !noPonto;
+    acertou = respostaCorreta && noPonto;
+    motivoEntrega = ficouCrua ? 'crua' : (respostaCorreta ? '' : 'resposta');
+
+    pizza.classList.remove('pizza-pronta', 'pizza-crua', 'pizza-queimada');
 
     if (acertou) {
         forno.classList.add('pronto');
         pizzaForno.style.backgroundColor = '#f39c12';
         pizzaEsteira.style.backgroundColor = '#f39c12';
         textoForno.textContent = 'Pizza pronta!';
+        pizza.classList.add('pizza-pronta');
+        moedas += 10;
+        moedasGuardadas += 10;
+        salvarDado('edupizzaria_moedas', moedasGuardadas);
+        atualizarHUD();
+    } else if (ficouCrua) {
+        forno.classList.add('cru');
+        pizzaForno.style.backgroundColor = '#e8c979';
+        pizzaEsteira.style.backgroundColor = '#e8c979';
+        textoForno.textContent = 'Pizza crua! Espere mais na próxima.';
+        pizza.classList.add('pizza-crua');
     } else {
         forno.classList.add('queimado');
         pizzaForno.style.backgroundColor = '#333';
         pizzaEsteira.style.backgroundColor = '#333';
         textoForno.textContent = 'Pizza queimada!';
+        pizza.classList.add('pizza-queimada');
     }
+
     window.setTimeout(prepararEntrega, ESPERA_ENTREGA);
 }
 
@@ -577,13 +631,9 @@ function registrarErro(pergunta) {
 }
 
 function prepararEntrega() {
-    tituloEntrega.textContent = acertou ? 'Pedido entregue!' : 'Pizza queimou!';
-    textoEntrega.textContent = acertou
-        ? `${perguntaAtual.cliente} adorou a resposta.`
-        : `${perguntaAtual.cliente} ficou triste. Tente outro ingrediente!`;
-    clienteEntrega.className = `cliente cliente-entrega ${acertou ? 'feliz' : 'triste'}`;
-
     if (acertou) {
+        tituloEntrega.textContent = 'Pedido entregue!';
+        textoEntrega.textContent = `${perguntaAtual.cliente} adorou a resposta.`;
         dicaEntrega.classList.add('oculto');
         btnExplicacao.classList.add('oculto');
         explicacaoEntrega.textContent = perguntaAtual.explicacao;
@@ -591,13 +641,21 @@ function prepararEntrega() {
         explicacaoEntrega.classList.add('correta');
         tocarSom('moeda');
     } else {
-        dicaEntrega.textContent = perguntaAtual.dica;
+        tituloEntrega.textContent = motivoEntrega === 'crua' ? 'Pizza crua!' : 'Pizza queimou!';
+        textoEntrega.textContent = motivoEntrega === 'crua'
+            ? `${perguntaAtual.cliente} não pode comer pizza crua. Espere a massa dourar antes de retirar.`
+            : `${perguntaAtual.cliente} ficou triste. Tente outro ingrediente!`;
+        dicaEntrega.textContent = motivoEntrega === 'crua'
+            ? 'Dica: espere o medidor chegar na faixa dourada antes de parar de assar.'
+            : perguntaAtual.dica;
         dicaEntrega.classList.remove('oculto');
         btnExplicacao.classList.remove('oculto');
         explicacaoEntrega.textContent = '';
         explicacaoEntrega.classList.remove('correta');
         explicacaoEntrega.classList.add('oculto', 'errada');
+        tocarSom('erro');
     }
+    clienteEntrega.className = `cliente cliente-entrega ${acertou ? 'feliz' : 'triste'}`;
 
     moedaGanha.textContent = acertou ? '+10 🪙' : '+0 🪙';
     const ultimoPedido = indiceAtual >= filaDeClientes.length - 1;
@@ -751,6 +809,7 @@ document.addEventListener('pointercancel', limparArraste);
 btnIniciar.addEventListener('click', iniciarTurno);
 btnAnotar.addEventListener('click', anotarPedido);
 btnAssar.addEventListener('click', verificarResposta);
+btnPararForno.addEventListener('click', pararAssar);
 btnProximo.addEventListener('click', proximoPedido);
 btnExplicacao.addEventListener('click', () => {
     explicacaoEntrega.textContent = perguntaAtual.explicacao;
