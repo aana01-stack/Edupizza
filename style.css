@@ -959,9 +959,10 @@ button {
     z-index: 5;
     inset: 22% 0 72px;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
+    gap: 14px;
 }
 
 .instrucao-montagem {
@@ -999,6 +1000,7 @@ button {
     display: flex;
     justify-content: center;
     align-items: center;
+    transform: scale(0.72);
 }
 
 .tabua {
@@ -1120,20 +1122,46 @@ button {
 
 .bandeja {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 16px;
-    margin-top: 26px;
-    padding: 14px 18px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 0;
+    padding: 10px 14px;
     background: rgba(255, 253, 246, 0.9);
     border: 5px solid var(--madeira);
     border-radius: 18px;
     box-shadow: 0 8px 0 rgba(139, 90, 43, 0.25);
 }
 
+.grupo-titulo {
+    color: var(--laranja-escuro);
+    font-size: 13px;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.grupo-ingredientes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.controles-montagem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-assar {
+    padding: 10px 26px;
+    font-size: 18px;
+}
+
 .btn-ingrediente {
-    width: 112px;
-    min-height: 108px;
+    width: 96px;
+    min-height: 92px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1164,8 +1192,9 @@ button {
 }
 
 .btn-ingrediente .rotulo {
-    font-size: 19px;
+    font-size: 14px;
     font-weight: 900;
+    line-height: 1.1;
     color: var(--laranja-escuro);
 }
 
@@ -1197,6 +1226,12 @@ button {
     border-color: var(--vermelho);
     box-shadow: 0 6px 0 var(--vinho);
     animation: tremer 0.3s;
+}
+
+.btn-ingrediente.colocado {
+    background: #fff1c9;
+    border-color: var(--verde);
+    box-shadow: 0 6px 0 var(--verde-escuro);
 }
 
 .ingrediente-fantasma {
@@ -1494,6 +1529,226 @@ button {
 .cliente.tipo-4 .cliente-cabeca { background: #f2d2b6; }
 .cliente.tipo-4 .cliente-corpo { background: #7b6cc4; border-color: #4e4489; }
 
+.btn-secundario {
+    background: var(--papel);
+    color: var(--laranja-escuro);
+    border: 4px solid var(--laranja-claro);
+    border-radius: 999px;
+    padding: 10px 24px;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--laranja);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.btn-secundario:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--laranja);
+}
+
+.btn-secundario:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.btn-primario:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    box-shadow: none;
+}
+
+.menu-status {
+    display: flex;
+    gap: 18px;
+    margin: -12px 0 16px;
+    color: #7a6452;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.menu-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    max-width: 520px;
+}
+
+#tela-caderno,
+#tela-decorar {
+    align-items: center;
+    justify-content: center;
+}
+
+.painel-secundario {
+    position: relative;
+    z-index: 2;
+    width: min(720px, 92vw);
+    max-height: 82vh;
+    overflow-y: auto;
+    padding: 32px 38px;
+    background: var(--papel);
+    border: 7px solid var(--laranja);
+    border-radius: 26px;
+    box-shadow: 0 16px 0 rgba(184, 92, 11, 0.2), 0 24px 50px var(--sombra);
+    text-align: center;
+}
+
+.painel-secundario h2 {
+    color: var(--laranja-escuro);
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.painel-secundario > p {
+    color: #745e4c;
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.lista-erros,
+.lista-decoracoes {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.erro-item,
+.decoracao-item {
+    padding: 14px 18px;
+    background: #fff8e6;
+    border: 4px solid var(--laranja-claro);
+    border-radius: 14px;
+    text-align: left;
+}
+
+.erro-item strong,
+.decoracao-item strong {
+    display: block;
+    color: var(--laranja-escuro);
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.erro-item span,
+.decoracao-item span {
+    display: block;
+    color: #745e4c;
+    font-size: 15px;
+    line-height: 1.35;
+}
+
+.decoracao-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.acoes-painel {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.estado-receita {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.etapa-receita {
+    padding: 4px 10px;
+    border: 3px solid var(--laranja-claro);
+    border-radius: 999px;
+    color: #8a6b4f;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.etapa-receita.feita {
+    border-color: var(--verde);
+    background: #e8f7e6;
+    color: #27632a;
+}
+
+.dica-entrega {
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    border: 4px dashed var(--laranja-claro);
+    border-radius: 14px;
+    background: #fffdf2;
+    color: #745e4c;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.oculto {
+    display: none !important;
+}
+
+.decoracao-loja {
+    position: absolute;
+    z-index: 8;
+}
+
+.decoracao-cartaz {
+    top: 70px;
+    right: 24px;
+    padding: 10px 16px;
+    background: #fff5cf;
+    border: 5px solid var(--laranja-escuro);
+    color: var(--laranja-escuro);
+    font-size: 16px;
+    font-weight: 900;
+    transform: rotate(4deg);
+}
+
+.decoracao-mesa {
+    left: 8%;
+    bottom: 20%;
+    width: 90px;
+    height: 50px;
+    border-radius: 50%;
+    background: #9ccf8b;
+    border: 6px solid #5b8f4d;
+}
+
+.decoracao-uniforme {
+    right: 8%;
+    bottom: 18%;
+    width: 60px;
+    height: 70px;
+    background: #5b8ed1;
+    border: 6px solid #355e94;
+    border-radius: 14px 14px 8px 8px;
+}
+
+.decoracao-fliperama {
+    right: 6%;
+    top: 30%;
+    width: 70px;
+    height: 110px;
+    background: #d777bd;
+    border: 6px solid #8f4380;
+    border-radius: 12px;
+}
+
+.cliente-entrega.feliz {
+    animation: saltar 0.5s ease-in-out 2;
+}
+
+.cliente-entrega.triste {
+    animation: tremer 0.4s ease-in-out 2;
+}
+
+.moeda-ganha {
+    animation: flutuar 1.6s ease-in-out infinite;
+}
+
 .meta-dia {
     position: absolute;
     z-index: 10;
@@ -1558,6 +1813,11 @@ button {
     50% { transform: translateY(-9px); }
 }
 
+@keyframes saltar {
+    0%, 100% { transform: scale(0.9) translateY(0); }
+    50% { transform: scale(0.95) translateY(-18px); }
+}
+
 @keyframes tremer {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-6px); }
@@ -1589,9 +1849,17 @@ button {
     .meta-dia { top: 12px; left: 12px; font-size: 14px; }
     .nome-cliente { font-size: 15px; }
     .explicacao-entrega { font-size: 14px; }
+    .estacao-montagem { flex-direction: column; gap: 2px; }
+    .mesa { transform: scale(0.5); }
     .tabua { width: 260px; height: 260px; }
     .pizza { width: 200px; height: 200px; }
-    .btn-ingrediente { width: 92px; min-height: 92px; }
+    .bandeja { padding: 6px 8px; gap: 3px; }
+    .btn-ingrediente { width: 78px; min-height: 74px; }
+    .btn-ingrediente .rotulo { font-size: 11px; }
+    .btn-assar { padding: 7px 14px; font-size: 14px; }
+    .menu-status { flex-direction: column; gap: 4px; }
+    .menu-botoes .btn-secundario { padding: 8px 14px; font-size: 14px; }
+    .painel-secundario { padding: 24px 18px; }
     .comanda { width: 200px; }
     .forno { width: 340px; }
     .forno-janela { width: 260px; }

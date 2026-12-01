@@ -22,8 +22,40 @@
                     </div>
                     <h1>EduPizzaria</h1>
                     <p>Aprenda enquanto faz a melhor pizza da cidade!</p>
-                    <button id="btn-iniciar" class="btn-primario">Abrir a loja</button>
+                    <div id="menu-status" class="menu-status">
+                        <span>Recorde: <strong id="recorde-valor">0</strong> moedas</span>
+                        <span id="medalhas-lista">Medalhas: nenhuma</span>
+                    </div>
+                    <div class="menu-botoes">
+                        <button id="btn-iniciar" class="btn-primario">Abrir a loja</button>
+                        <button id="btn-caderno" class="btn-secundario">Caderno de erros</button>
+                        <button id="btn-decorar" class="btn-secundario">Decorar loja</button>
+                        <button id="btn-som" class="btn-secundario">Som: ligado</button>
+                    </div>
                     <div class="menu-assinatura">Massa, molho e conhecimento</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tela-caderno" class="tela">
+            <div class="painel-secundario">
+                <h2>Caderno de erros</h2>
+                <p>Reveja as perguntas que você errou.</p>
+                <div id="lista-erros" class="lista-erros"></div>
+                <div class="acoes-painel">
+                    <button id="btn-limpar-erros" class="btn-secundario">Limpar caderno</button>
+                    <button id="btn-voltar-caderno" class="btn-primario">Voltar ao menu</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tela-decorar" class="tela">
+            <div class="painel-secundario">
+                <h2>Decorar a loja</h2>
+                <p>Moedas guardadas: <strong id="moedas-decor">0</strong></p>
+                <div id="lista-decoracoes" class="lista-decoracoes"></div>
+                <div class="acoes-painel">
+                    <button id="btn-voltar-decorar" class="btn-primario">Voltar ao menu</button>
                 </div>
             </div>
         </section>
@@ -36,6 +68,10 @@
             </header>
             <div class="cena-loja">
                 <div id="meta-dia" class="meta-dia">Meta do dia: 30 🪙</div>
+                <div id="decor-cartaz" class="decoracao-loja decoracao-cartaz oculto">NOVIDADE</div>
+                <div id="decor-mesa" class="decoracao-loja decoracao-mesa oculto"></div>
+                <div id="decor-uniforme" class="decoracao-loja decoracao-uniforme oculto"></div>
+                <div id="decor-fliperama" class="decoracao-loja decoracao-fliperama oculto"></div>
                 <div class="parede-madeira"></div>
                 <div class="piso-verde"></div>
 
@@ -122,9 +158,10 @@
                     <h3>Pedido</h3>
                     <p id="cliente-pedido" class="cliente-pedido"></p>
                     <p id="texto-pedido-cozinha">Quanto é...</p>
+                    <div id="estado-receita" class="estado-receita"></div>
                 </div>
                 <div class="estacao-montagem">
-                    <p id="instrucao-montagem" class="instrucao-montagem">Arraste um ingrediente até a pizza</p>
+                    <p id="instrucao-montagem" class="instrucao-montagem">Monte: molho, queijo e resposta</p>
                     <div class="mesa">
                         <div class="tabua">
                             <div id="pizza" class="pizza pizza-vazia" role="button" tabindex="0" aria-label="Pizza: solte o ingrediente aqui">
@@ -134,7 +171,15 @@
                             </div>
                         </div>
                     </div>
-                    <div id="ingredientes" class="bandeja"></div>
+                    <div class="controles-montagem">
+                        <div class="bandeja">
+                            <div class="grupo-titulo">Base da pizza</div>
+                            <div id="base-ingredientes" class="grupo-ingredientes"></div>
+                            <div class="grupo-titulo">Escolha a resposta</div>
+                            <div id="ingredientes" class="grupo-ingredientes"></div>
+                        </div>
+                        <button id="btn-assar" class="btn-primario btn-assar" disabled>Levar ao forno</button>
+                    </div>
                 </div>
                 <div id="feedback" class="feedback-msg" aria-live="polite"></div>
             </div>
@@ -188,7 +233,9 @@
                 <div class="comanda-entrega">
                     <h2 id="titulo-entrega">Pedido entregue!</h2>
                     <p id="texto-entrega">O cliente ficou feliz.</p>
-                    <div id="explicacao-entrega" class="explicacao-entrega"></div>
+                    <div id="dica-entrega" class="dica-entrega oculto"></div>
+                    <button id="btn-explicacao" class="btn-secundario oculto">Ver explicação</button>
+                    <div id="explicacao-entrega" class="explicacao-entrega oculto"></div>
                     <div class="moeda-ganha" id="moeda-ganha">+10 🪙</div>
                     <button id="btn-proximo" class="btn-primario">Próximo cliente</button>
                 </div>
