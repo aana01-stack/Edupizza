@@ -1,0 +1,510 @@
+/* =====================================================================
+   EduPizzaria — TEMA VISUAL
+   Inspirado em Good Pizza, Great Pizza e Papa's Pizzeria:
+   contornos grossos, cores quentes, toldo listrado, piso xadrez,
+   balcão de madeira, bancada de inox, comanda de papel e forno de metal.
+   Carregado DEPOIS do style.css, então só sobrescreve a aparência.
+   ===================================================================== */
+
+:root {
+    --contorno: #3b2013;
+    --tomate: #d8402b;
+    --tomate-esc: #a82c1b;
+    --mostarda: #ffc93c;
+    --madeira-escuro: #7a4a22; /* corrige a variável com nome errado do style.css */
+    --xadrez: repeating-conic-gradient(var(--tomate) 0 25%, #fff8ea 0 50%);
+}
+
+* { font-family: 'Fredoka', 'Nunito', sans-serif; }
+
+h1, h2, h3, .btn-primario, .btn-secundario, .hud, .nome-cliente,
+.grupo-titulo, .meta-dia, .moeda-ganha, .instrucao-montagem {
+    font-family: 'Lilita One', 'Fredoka', sans-serif;
+    font-weight: 400;
+}
+
+body { background: var(--contorno); }
+
+/* ---------- Botões (brilhantes, com contorno, estilo Papa's) ---------- */
+.btn-primario, .btn-secundario {
+    position: relative;
+    border: 4px solid var(--contorno);
+    letter-spacing: 0.5px;
+}
+
+.btn-primario {
+    background: linear-gradient(#8be86a, #3dbb3a 55%, #2fa22e);
+    color: #fff;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    box-shadow: 0 6px 0 #1b6b27, 0 6px 0 4px var(--contorno), inset 0 3px 0 rgba(255, 255, 255, 0.5);
+}
+
+.btn-primario:hover:not(:disabled) { filter: brightness(1.08); }
+
+.btn-primario:active:not(:disabled) {
+    transform: translateY(6px);
+    box-shadow: 0 0 0 #1b6b27, 0 0 0 4px var(--contorno), inset 0 3px 0 rgba(255, 255, 255, 0.4);
+}
+
+.btn-primario:disabled { background: linear-gradient(#c9c9c9, #9b9b9b); box-shadow: 0 4px 0 #6f6f6f, 0 4px 0 4px var(--contorno); }
+
+.btn-secundario {
+    background: linear-gradient(#fffdf6, #ffe6b8);
+    color: var(--tomate-esc);
+    box-shadow: 0 5px 0 #c98a4b, 0 5px 0 4px var(--contorno), inset 0 3px 0 #fff;
+}
+
+.btn-secundario:hover:not(:disabled) { filter: brightness(1.05); }
+
+.btn-secundario:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 #c98a4b, 0 0 0 4px var(--contorno), inset 0 3px 0 #fff;
+}
+
+#btn-anotar {
+    font-family: 'Lilita One', 'Fredoka', sans-serif;
+    font-weight: 400;
+    color: var(--contorno);
+    background: linear-gradient(#ffe27a, #ffb21f 55%, #ff9700);
+    border: 4px solid var(--contorno);
+    box-shadow: 0 7px 0 #b25a00, 0 7px 0 4px var(--contorno), inset 0 3px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- HUD: toldo listrado de pizzaria ---------- */
+.hud {
+    background: repeating-linear-gradient(90deg, var(--tomate) 0 56px, #fff8ea 56px 112px);
+    border-bottom: 0;
+    font-size: 22px;
+    overflow: visible;
+}
+
+.hud::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 28px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 28px 0, var(--tomate) 27px, transparent 28px) 0 0 / 112px 28px repeat-x,
+        radial-gradient(circle at 84px 0, #fff8ea 27px, transparent 28px) 0 0 / 112px 28px repeat-x;
+    filter: drop-shadow(0 4px 0 var(--contorno));
+}
+
+.hud-item {
+    background: linear-gradient(#fffdf6, #ffefcf);
+    border: 3px solid var(--contorno);
+    box-shadow: 0 4px 0 rgba(59, 32, 19, 0.35);
+    color: var(--tomate-esc);
+}
+
+.paciencia { border: 3px solid var(--contorno); background: #2a1810; }
+
+/* ---------- Menu: toalha xadrez + fachada com toldo ---------- */
+.cena-menu {
+    background:
+        radial-gradient(circle at 50% 50%, transparent 35%, rgba(59, 32, 19, 0.5)),
+        var(--xadrez) 0 0 / 80px 80px;
+}
+
+.menu-decor { border-color: rgba(255, 201, 60, 0.55); }
+
+.menu-conteudo {
+    background: linear-gradient(#fffaf0, #ffefd0);
+    border: 6px solid var(--contorno);
+    border-radius: 34px;
+    box-shadow: 0 14px 0 var(--tomate-esc), 0 14px 0 6px var(--contorno), 0 34px 50px rgba(0, 0, 0, 0.4);
+}
+
+.menu-conteudo::before {
+    content: '';
+    position: absolute;
+    top: -36px;
+    left: -20px;
+    right: -20px;
+    height: 54px;
+    border: 5px solid var(--contorno);
+    border-radius: 18px 18px 28px 28px;
+    background: repeating-linear-gradient(90deg, var(--tomate) 0 44px, #fff8ea 44px 88px);
+    box-shadow: inset 0 -9px 0 rgba(0, 0, 0, 0.12);
+}
+
+.menu-conteudo h1 {
+    font-size: 68px;
+    line-height: 1;
+    color: var(--mostarda);
+    -webkit-text-stroke: 8px var(--contorno);
+    paint-order: stroke fill;
+    text-shadow: 0 6px 0 var(--contorno);
+}
+
+.menu-conteudo p { color: #7a4a22; font-weight: 600; }
+
+.menu-status span {
+    padding: 3px 14px;
+    border: 3px solid var(--contorno);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 14px;
+    color: var(--contorno);
+}
+
+.logo-pizza {
+    border: 10px solid #e0922e;
+    box-shadow: 0 0 0 5px var(--contorno), 0 12px 0 5px var(--contorno), inset 0 -8px 18px rgba(184, 92, 11, 0.3);
+    animation: balancar 4s ease-in-out infinite;
+}
+
+.logo-topping { border-color: var(--contorno); }
+
+/* ---------- Loja (cliente): parede de madeira + piso xadrez verde ---------- */
+.parede-madeira {
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.18), transparent 40%, rgba(0, 0, 0, 0.12)),
+        repeating-linear-gradient(90deg, #e2ad6d 0 96px, #9c6330 96px 100px);
+}
+
+.parede-madeira::after { background: linear-gradient(#b27339, var(--madeira-escuro)); border-bottom: 4px solid var(--contorno); }
+
+.piso-verde {
+    background: repeating-conic-gradient(#7ccb59 0 25%, #5fae43 0 50%) 0 0 / 72px 72px;
+    box-shadow: none;
+}
+
+.piso-verde::after { background: linear-gradient(rgba(0, 0, 0, 0.22), transparent 40%); }
+
+.fliperama { border: 5px solid var(--contorno); box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25), 0 16px 22px var(--sombra); }
+.fliperama-azul { background: linear-gradient(90deg, #3d95d6, #62b8f2 50%, #3d95d6); }
+.fliperama-rosa { background: linear-gradient(90deg, #ee7f9d, #ffabc3 50%, #ee7f9d); }
+.fliperama-tela { border-color: var(--contorno); background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0 2px, transparent 2px 5px), #1f2f3d; }
+
+.mesa-fundo { border: 5px solid var(--contorno); background: var(--tomate); }
+.mesa-fundo::before { border-color: var(--contorno); }
+.toalha { background: repeating-conic-gradient(#d8402b 0 25%, #fff8ea 0 50%) 0 0 / 22px 22px; }
+.prato { border-color: #fff; box-shadow: 0 0 0 3px var(--contorno), 0 4px 6px rgba(0, 0, 0, 0.25); }
+.cadeira { background: var(--mostarda); border-color: var(--contorno); }
+.cadeira::after { background: repeating-linear-gradient(90deg, #f0a91c 0 6px, #c9840c 6px 10px); }
+.cabideiro i, .cabideiro i::before { border-color: var(--contorno); }
+.cabide { border-color: var(--contorno); }
+
+/* Cliente: contornos escuros, braços na cor da camisa, expressões */
+.cliente-cabeca, .cliente-orelha, .cliente-gola { border-color: var(--contorno); }
+.cliente.cliente .cliente-corpo { border-color: var(--contorno); box-shadow: inset -12px 0 0 rgba(0, 0, 0, 0.12); }
+.cliente-corpo::before, .cliente-corpo::after { background: inherit; border-color: inherit; }
+.cliente-bochecha { background: rgba(240, 90, 70, 0.5); }
+
+.cliente-entrega.feliz .cliente-boca {
+    height: 18px;
+    background: #8e2a20;
+    border: 4px solid var(--contorno);
+    border-radius: 0 0 30px 30px;
+}
+
+.cliente-entrega.triste .cliente-boca { border-bottom: 0; border-top: 4px solid var(--contorno); bottom: 12px; }
+
+.nome-cliente {
+    border: 4px solid var(--contorno);
+    background: linear-gradient(#fff9d6, #ffe58a);
+    color: var(--tomate-esc);
+    box-shadow: 0 4px 0 rgba(59, 32, 19, 0.3);
+}
+
+.balao-fala { border-color: var(--contorno); box-shadow: 0 8px 0 rgba(59, 32, 19, 0.2); font-weight: 600; }
+.balao-fala::after { border-top-color: var(--contorno); }
+
+.meta-dia {
+    top: 42px;
+    border: 4px solid var(--contorno);
+    background: linear-gradient(#fffdf6, #ffefcf);
+    box-shadow: 0 4px 0 rgba(59, 32, 19, 0.3);
+}
+
+/* Balcão de madeira */
+.balcao {
+    background: linear-gradient(#fff6e2 0 18%, #d19a5b 18% 100%);
+    border-top: 6px solid var(--contorno);
+    box-shadow: 0 -10px 0 rgba(0, 0, 0, 0.08);
+}
+
+.balcao::before {
+    inset: 0;
+    background:
+        linear-gradient(transparent 0 18%, rgba(59, 32, 19, 0.28) 18% calc(18% + 5px), transparent 0),
+        repeating-linear-gradient(90deg, transparent 0 96px, rgba(59, 32, 19, 0.25) 96px 100px);
+}
+
+.objeto-balcao { filter: drop-shadow(0 5px 0 rgba(59, 32, 19, 0.28)); }
+.registradora { border-color: var(--contorno); background: linear-gradient(#f78a6b, #e8583c); }
+.tabua-pizza { border-color: var(--contorno); }
+.tablet { border-color: var(--contorno); }
+
+/* ---------- Cozinha: azulejo branco, bancada de inox e comanda de papel ---------- */
+.cozinha {
+    background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.35) 0 2px, transparent 2px 7px),
+        linear-gradient(#cfd9de, #9fb0b8);
+}
+
+.azulejo {
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.55), transparent 40%),
+        repeating-linear-gradient(0deg, #b9c8cf 0 3px, transparent 3px 48px),
+        repeating-linear-gradient(90deg, #b9c8cf 0 3px, transparent 3px 96px),
+        #f6faf8;
+    border-bottom: 8px solid var(--contorno);
+}
+
+.azulejo::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 34px;
+    background: var(--xadrez) 0 0 / 34px 34px;
+}
+
+.comanda {
+    top: 44px;
+    padding: 0 20px 16px;
+    background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(70, 110, 190, 0.18) 23px 24px), #fffef6;
+    border: 4px solid var(--contorno);
+    border-radius: 6px 6px 14px 14px;
+    box-shadow: 0 9px 0 rgba(59, 32, 19, 0.28);
+}
+
+.comanda::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    z-index: 2;
+    width: 22px;
+    height: 22px;
+    border: 3px solid var(--contorno);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff9c8a, var(--tomate) 60%);
+    transform: translateX(-50%);
+}
+
+.comanda h3 {
+    margin: 0 -20px 10px;
+    padding: 14px 0 6px;
+    background: var(--tomate);
+    border-bottom: 3px solid var(--contorno);
+    color: #fff;
+    font-size: 22px;
+    text-align: center;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.etapa-receita { border: 3px solid var(--contorno); background: #fff; color: var(--contorno); }
+
+.instrucao-montagem {
+    border: 3px solid var(--contorno);
+    background: #fff8ea;
+    color: var(--tomate-esc);
+    box-shadow: 0 4px 0 rgba(59, 32, 19, 0.3);
+}
+
+/* Pizza na assadeira de metal */
+.tabua {
+    background: radial-gradient(circle, #f4f7f8 0 56%, #aebbc2 57% 60%, #e3eaed 61% 100%);
+    border: 10px solid var(--contorno);
+    box-shadow: 0 16px 0 rgba(0, 0, 0, 0.2), inset 0 0 0 6px #8d9ba3;
+}
+
+.pizza {
+    border-color: #e0922e;
+    box-shadow: 0 0 0 5px var(--contorno), inset 0 -10px 20px rgba(184, 92, 11, 0.3), 0 12px 14px rgba(0, 0, 0, 0.3);
+}
+
+.pizza.pizza-selecionada {
+    box-shadow: 0 0 0 5px var(--contorno), 0 0 0 14px rgba(255, 201, 60, 0.75), inset 0 -10px 20px rgba(184, 92, 11, 0.3);
+}
+
+.pizza.pizza-pronta {
+    box-shadow: 0 0 0 5px var(--contorno), 0 0 34px 10px rgba(255, 201, 60, 0.9), inset 0 -10px 20px rgba(184, 92, 11, 0.3);
+}
+
+.pizza-shaker { border-color: var(--contorno); }
+
+/* Bandeja de ingredientes */
+.bandeja {
+    background: repeating-linear-gradient(90deg, #e0a766 0 60px, #cf9453 60px 64px);
+    border: 5px solid var(--contorno);
+    box-shadow: 0 8px 0 rgba(59, 32, 19, 0.3);
+}
+
+.grupo-titulo {
+    padding: 2px 14px;
+    border-radius: 999px;
+    background: var(--contorno);
+    color: #fff;
+    letter-spacing: 1px;
+}
+
+.btn-ingrediente {
+    border: 3px solid var(--contorno);
+    background: linear-gradient(#fffdf6, #ffefcf);
+    box-shadow: 0 5px 0 var(--contorno);
+}
+
+.btn-ingrediente:hover:not(:disabled) { box-shadow: 0 8px 0 var(--contorno); }
+.btn-ingrediente:active:not(:disabled) { box-shadow: 0 1px 0 var(--contorno); }
+.btn-ingrediente .emoji { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25)); font-size: 34px; }
+.btn-ingrediente .rotulo { color: var(--contorno); }
+
+.ingrediente-fantasma { border-color: var(--contorno); }
+
+.feedback-msg {
+    border: 4px solid var(--contorno);
+    box-shadow: 0 5px 0 rgba(59, 32, 19, 0.3);
+    font-weight: 600;
+}
+
+/* ---------- Forno de metal com brasa ---------- */
+.cena-forno {
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.4), transparent 50%),
+        repeating-linear-gradient(0deg, rgba(59, 32, 19, 0.12) 0 3px, transparent 3px 56px),
+        repeating-linear-gradient(90deg, rgba(59, 32, 19, 0.12) 0 3px, transparent 3px 112px),
+        #f0d9b5;
+}
+
+.forno {
+    background: linear-gradient(90deg, #8f9ba2, #e6ecef 22%, #c5cfd4 55%, #8c979e);
+    border: 8px solid var(--contorno);
+    box-shadow: 0 16px 0 #5f6b72, 0 16px 0 8px var(--contorno), 0 36px 40px rgba(0, 0, 0, 0.35);
+}
+
+.forno::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 14px 14px, #6f7b82 0 5px, transparent 6px),
+        radial-gradient(circle at calc(100% - 14px) 14px, #6f7b82 0 5px, transparent 6px),
+        radial-gradient(circle at 14px calc(100% - 14px), #6f7b82 0 5px, transparent 6px),
+        radial-gradient(circle at calc(100% - 14px) calc(100% - 14px), #6f7b82 0 5px, transparent 6px);
+}
+
+.forno-chamine { background: linear-gradient(90deg, #8f9ba2, #dfe6e9, #8f9ba2); border-color: var(--contorno); }
+
+.forno-janela {
+    border: 8px solid var(--contorno);
+    background: radial-gradient(ellipse at 50% 115%, #ffb347 0, #e8541e 38%, #5a1d10 78%, #2b1209);
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.7), 0 0 0 4px #7d8990;
+}
+
+.forno-janela::before { background: linear-gradient(115deg, rgba(255, 255, 255, 0.22), transparent 28%); }
+
+.pizza-forno { border-color: #e0922e; box-shadow: 0 0 0 4px var(--contorno), inset 0 -8px 16px rgba(184, 92, 11, 0.3), 0 8px 14px rgba(0, 0, 0, 0.4); }
+
+.forno-painel { color: var(--contorno); font-family: 'Lilita One', 'Fredoka', sans-serif; font-weight: 400; font-size: 20px; }
+.medidor { border-color: var(--contorno); background: #2a1810; }
+
+/* ---------- Entrega: balcão xadrez e recibo ---------- */
+.cena-entrega {
+    background:
+        radial-gradient(circle at 20% 20%, rgba(255, 201, 60, 0.45), transparent 40%),
+        linear-gradient(#ffe9bf 0 58%, var(--contorno) 58% calc(58% + 6px), transparent calc(58% + 6px)),
+        var(--xadrez) 0 0 / 72px 72px;
+}
+
+.comanda-entrega {
+    position: relative;
+    border: 6px solid var(--contorno);
+    background: repeating-linear-gradient(0deg, transparent 0 27px, rgba(70, 110, 190, 0.14) 27px 28px), #fffef6;
+    box-shadow: 0 12px 0 rgba(59, 32, 19, 0.3), 0 24px 40px rgba(0, 0, 0, 0.3);
+}
+
+.comanda-entrega::before {
+    content: '★ RECIBO ★';
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    padding: 2px 20px;
+    border: 4px solid var(--contorno);
+    border-radius: 999px;
+    background: var(--tomate);
+    color: #fff;
+    font-family: 'Lilita One', 'Fredoka', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    transform: translateX(-50%);
+}
+
+.comanda-entrega h2 { color: var(--tomate-esc); }
+
+.moeda-ganha {
+    border: 4px solid var(--contorno);
+    background: linear-gradient(#fff3b0, var(--mostarda));
+    color: var(--contorno);
+    box-shadow: 0 4px 0 rgba(59, 32, 19, 0.35);
+}
+
+.dica-entrega, .explicacao-entrega { border-color: var(--contorno); font-weight: 500; }
+.explicacao-entrega.correta { border-color: #2e7d32; }
+.explicacao-entrega.errada { border-color: var(--tomate-esc); }
+
+/* O cliente da entrega mantém a escala certa durante as animações */
+.cliente-entrega { animation-name: flutuar-pequeno; }
+.cliente-entrega.triste { animation: tremer-pequeno 0.4s ease-in-out 2; }
+
+/* ---------- Telas secundárias (caderno e loja) ---------- */
+#tela-caderno, #tela-decorar {
+    background:
+        radial-gradient(circle at 50% 50%, transparent 35%, rgba(59, 32, 19, 0.5)),
+        var(--xadrez) 0 0 / 80px 80px;
+}
+
+.painel-secundario {
+    background: linear-gradient(#fffaf0, #ffefd0);
+    border: 6px solid var(--contorno);
+    box-shadow: 0 12px 0 var(--tomate-esc), 0 12px 0 6px var(--contorno), 0 30px 50px rgba(0, 0, 0, 0.4);
+}
+
+.painel-secundario h2 { color: var(--tomate-esc); }
+.painel-secundario h3 { margin: 6px 0 12px; color: var(--contorno); font-size: 24px; }
+
+.materia-item, .erro-item, .decoracao-item {
+    border: 3px solid var(--contorno);
+    background: #fffdf6;
+    box-shadow: 0 4px 0 #c98a4b;
+}
+
+.materia-item strong, .erro-item strong, .decoracao-item strong { color: var(--tomate-esc); }
+
+/* ---------- Animações novas ---------- */
+@keyframes balancar {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+}
+
+@keyframes flutuar-pequeno {
+    0%, 100% { transform: scale(0.9) translateY(0); }
+    50% { transform: scale(0.9) translateY(-9px); }
+}
+
+@keyframes tremer-pequeno {
+    0%, 100% { transform: scale(0.9) translateX(0); }
+    25% { transform: scale(0.9) translateX(-6px); }
+    75% { transform: scale(0.9) translateX(6px); }
+}
+
+/* ---------- Telas pequenas ---------- */
+@media (max-width: 760px) {
+    .menu-conteudo h1 { font-size: 46px; }
+    .hud { font-size: 17px; }
+    .meta-dia { top: 40px; }
+    .comanda { top: 40px; }
+    .comanda-entrega::before { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo-pizza { animation: none; }
+}

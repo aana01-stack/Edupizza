@@ -6,6 +6,7 @@ Jogo educativo estático em HTML, CSS e JavaScript puro, com visual inspirado em
 ## Estrutura
 - `index.html`: telas de menu, cliente, cozinha, forno e entrega.
 - `style.css`: arte em CSS puro (cliente, balcão, azulejos, pizza, forno) e animações.
+- `tema.css`: camada visual carregada depois de `style.css`, com contornos, cores e acabamentos temáticos.
 - `perguntas.js`: banco de perguntas e ingredientes.
 - `js/config.js`: constantes, tabelas de ingredientes e referências do DOM.
 - `js/estado.js`: estado do jogo e persistência em localStorage.
