@@ -4,8 +4,9 @@ function assarPizza() {
     mostrarTela('forno');
     forno.className = 'forno assando';
     btnPararForno.disabled = false;
-    btnPararForno.textContent = 'Parar de assar';
+    btnPararForno.textContent = 'Retirar pizza';
     medidorForno.classList.remove('quase-pronto');
+    pizzaQueimou = false;
     progressoForno = 0;
     pizzaForno.style.backgroundColor = '#f2c14e';
     pizzaEsteira.style.left = '0%';
@@ -40,7 +41,7 @@ function assarPizza() {
             ? 'Assando...'
             : progressoForno < 70
                 ? 'Quase no ponto...'
-                : 'Pode parar de assar!';
+                : 'Pode retirar a pizza!';
 
         if (progressoForno >= 100) {
             finalizarForno(false);
@@ -63,6 +64,7 @@ function finalizarForno(interrompido) {
     pizzaEsteira.style.left = '100%';
 
     acertou = respostaCorreta;
+    pizzaQueimou = !interrompido && !acertou;
     pizza.classList.remove('pizza-pronta', 'pizza-queimada');
 
     if (acertou) {
@@ -78,6 +80,12 @@ function finalizarForno(interrompido) {
         salvarDado('edupizzaria_moedas', moedasGuardadas);
         atualizarHUD();
         ultimoBonusMateria = registrarAcertoMateria(perguntaAtual.tipo);
+    } else if (interrompido) {
+        pizzaForno.style.backgroundColor = '#d9822b';
+        pizzaEsteira.style.backgroundColor = '#d9822b';
+        textoForno.textContent = 'Pizza retirada!';
+        ultimaGorjeta = 0;
+        ultimoBonusMateria = 0;
     } else {
         forno.classList.add('queimado');
         pizzaForno.style.backgroundColor = '#333';
@@ -105,8 +113,10 @@ function prepararEntrega() {
         explicacaoEntrega.classList.add('correta');
         tocarSom('moeda');
     } else {
-        tituloEntrega.textContent = 'Pizza queimou!';
-        textoEntrega.textContent = `${perguntaAtual.cliente} ficou triste. Tente outro ingrediente!`;
+        tituloEntrega.textContent = pizzaQueimou ? 'Pizza queimou!' : 'Resposta errada!';
+        textoEntrega.textContent = pizzaQueimou
+            ? `${perguntaAtual.cliente} ficou triste. Tente outro ingrediente!`
+            : `${perguntaAtual.cliente} ficou triste. A pizza foi retirada a tempo, mas a resposta não estava certa.`;
         dicaEntrega.textContent = perguntaAtual.dica;
         dicaEntrega.classList.remove('oculto');
         btnExplicacao.classList.remove('oculto');

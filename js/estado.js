@@ -25,6 +25,7 @@ let diaAtual = 1;
 let metaMoedas = 30;
 let acertou = false;
 let respostaCorreta = false;
+let pizzaQueimou = false;
 let progressoForno = 0;
 let timerForno = null;
 let timerShaker = null;

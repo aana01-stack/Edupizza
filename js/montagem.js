@@ -91,7 +91,10 @@ function atualizarInstrucao() {
     } else if (!possuiEtapa('queijo')) {
         instrucaoMontagem.textContent = 'Agora coloque o queijo';
     } else if (!possuiEtapa('resposta')) {
-        instrucaoMontagem.textContent = `Escolha ${respostasNecessarias.length} ingredientes da resposta`;
+        const faltam = respostasNecessarias.length - respostasEscolhidas.length;
+        instrucaoMontagem.textContent = respostasEscolhidas.length
+            ? `Resposta ${respostasEscolhidas.length}/${respostasNecessarias.length}: faltam ${faltam}. Clique em um colocado para remover.`
+            : `Escolha ${respostasNecessarias.length} ingredientes da resposta`;
     } else {
         instrucaoMontagem.textContent = 'Pizza montada! Leve ao forno';
     }
@@ -224,6 +227,15 @@ function removerToppings(chave) {
     pizzaToppings.querySelectorAll(`.topping[data-chave="${chave}"]`).forEach(topping => topping.remove());
 }
 
+function removerResposta(botao) {
+    const indiceEscolha = respostasEscolhidas.indexOf(botao);
+    if (indiceEscolha >= 0) respostasEscolhidas.splice(indiceEscolha, 1);
+    removerToppings(botao.dataset.chave);
+    botao.classList.remove('colocado', 'correto', 'errado');
+    const indicePrato = ingredientesNoPrato.indexOf(botao);
+    if (indicePrato >= 0) ingredientesNoPrato.splice(indicePrato, 1);
+}
+
 function animarShaker(icone) {
     window.clearTimeout(timerShaker);
     pizzaShaker.textContent = icone;
@@ -236,15 +248,24 @@ function animarShaker(icone) {
 function aplicarIngrediente(botao, ponto = null) {
     if (!botao || botao.disabled) return;
     const etapa = botao.dataset.id;
+    feedback.textContent = '';
+    feedback.style.color = '';
 
     if (etapa === 'resposta') {
-        if (respostasEscolhidas.includes(botao)) return;
+        if (respostasEscolhidas.includes(botao)) {
+            removerResposta(botao);
+            limparSelecao();
+            limparArraste();
+            atualizarEstadoReceita();
+            atualizarInstrucao();
+            return;
+        }
         if (respostasEscolhidas.length >= respostasNecessarias.length) {
-            const antigo = respostasEscolhidas.shift();
-            removerToppings(antigo.dataset.chave);
-            antigo.classList.remove('colocado', 'correto', 'errado');
-            const indiceAntigo = ingredientesNoPrato.indexOf(antigo);
-            if (indiceAntigo >= 0) ingredientesNoPrato.splice(indiceAntigo, 1);
+            feedback.textContent = `Você já escolheu ${respostasNecessarias.length}. Clique em um ingrediente colocado e depois na pizza para remover.`;
+            feedback.style.color = '#c0392b';
+            limparSelecao();
+            limparArraste();
+            return;
         }
         respostasEscolhidas.push(botao);
     } else if (ingredientesNoPrato.includes(botao)) {

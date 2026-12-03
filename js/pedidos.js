@@ -46,7 +46,8 @@ function proximoCliente() {
 
 function anotarPedido() {
     const quantidadeRespostas = 1 + (perguntaAtual.complementos || []).length;
-    clientePedido.textContent = `${perguntaAtual.cliente}, ${perguntaAtual.personalidade}, ${perguntaAtual.pedido}. Use ${quantidadeRespostas} ingredientes da resposta.`;
+    const rotulo = quantidadeRespostas === 1 ? 'ingrediente' : 'ingredientes';
+    clientePedido.textContent = `${perguntaAtual.cliente}, ${perguntaAtual.personalidade}, ${perguntaAtual.pedido}. Use ${quantidadeRespostas} ${rotulo} da resposta. Para remover, clique em um já colocado.`;
     textoPedidoCozinha.textContent = perguntaAtual.pergunta;
     iniciarPaciencia();
     montarCozinha();
