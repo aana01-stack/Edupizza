@@ -150,6 +150,7 @@ let respostasNecessarias = [];
 let paciencia = 100;
 let timerPaciencia = null;
 let ultimaGorjeta = 0;
+let ultimoBonusMateria = 0;
 let contextoAudio = null;
 let somAtivo = lerDado('edupizzaria_som', true) !== false;
 let moedasGuardadas = Number(lerDado('edupizzaria_moedas', 0)) || 0;
@@ -201,7 +202,10 @@ function tocarSom(tipo) {
 function mostrarTela(nome) {
     Object.values(telas).forEach(tela => tela.classList.remove('ativa'));
     telas[nome].classList.add('ativa');
-    if (nome === 'menu') atualizarMenu();
+    if (nome === 'menu') {
+        pararPaciencia();
+        atualizarMenu();
+    }
 }
 
 function atualizarHUD() {
@@ -222,7 +226,26 @@ function atualizarMenu() {
     medalhasLista.textContent = medalhas.length
         ? `Medalhas: ${medalhas.join(', ')}`
         : 'Medalhas: nenhuma';
+    materiasMenu.textContent = `Matérias: ${medalhasMateria.length}/${Object.keys(NOMES_MATERIA).length} medalhas`;
     btnSom.textContent = `Som: ${somAtivo ? 'ligado' : 'desligado'}`;
+}
+
+function renderizarMaterias() {
+    materiasLista.innerHTML = '';
+    Object.entries(NOMES_MATERIA).forEach(([tipo, nome]) => {
+        const total = Number(acertosPorMateria[tipo]) || 0;
+        const temMedalha = medalhasMateria.includes(tipo);
+        const cartao = document.createElement('div');
+        cartao.className = 'materia-item';
+        const titulo = document.createElement('strong');
+        titulo.textContent = `${temMedalha ? '🏅 ' : ''}${nome}`;
+        const detalhe = document.createElement('span');
+        detalhe.textContent = temMedalha
+            ? `${total} acertos · medalha conquistada`
+            : `${total}/3 acertos para a medalha`;
+        cartao.append(titulo, detalhe);
+        materiasLista.appendChild(cartao);
+    });
 }
 
 function shuffle(array) {
@@ -258,6 +281,9 @@ function proximoCliente() {
     }
 
     perguntaAtual = filaDeClientes[indiceAtual];
+    pararPaciencia();
+    paciencia = 100;
+    atualizarPaciencia();
     atualizarHUD();
     nomeCliente.textContent = `${perguntaAtual.cliente} · ${perguntaAtual.personalidade}`;
     balaoCliente.textContent = perguntaAtual.pergunta;
@@ -267,8 +293,10 @@ function proximoCliente() {
 }
 
 function anotarPedido() {
-    clientePedido.textContent = `${perguntaAtual.cliente}, ${perguntaAtual.personalidade}, ${perguntaAtual.pedido}.`;
+    const quantidadeRespostas = 1 + (perguntaAtual.complementos || []).length;
+    clientePedido.textContent = `${perguntaAtual.cliente}, ${perguntaAtual.personalidade}, ${perguntaAtual.pedido}. Use ${quantidadeRespostas} ingredientes da resposta.`;
     textoPedidoCozinha.textContent = perguntaAtual.pergunta;
+    iniciarPaciencia();
     montarCozinha();
     mostrarTela('cozinha');
 }
@@ -553,27 +581,37 @@ function travarIngredientes() {
 }
 
 function verificarResposta() {
-    if (!respostaEscolhida) return;
+    if (respostasEscolhidas.length !== respostasNecessarias.length) return;
     travarIngredientes();
-    respostaCorreta = String(respostaEscolhida.dataset.opcao) === String(perguntaAtual.correta);
+    const escolhidas = respostasEscolhidas.map(botao => String(botao.dataset.opcao));
+    const necessarias = respostasNecessarias.map(String);
+    respostaCorreta = necessarias.every(chave => escolhidas.includes(chave));
     acertou = respostaCorreta;
     pizza.classList.remove('pizza-pronta', 'pizza-queimada');
 
+    respostasEscolhidas.forEach(botao => {
+        botao.classList.add(necessarias.includes(String(botao.dataset.opcao)) ? 'correto' : 'errado');
+    });
+
     if (respostaCorreta) {
-        respostaEscolhida.classList.add('correto');
-        feedback.textContent = 'Ingrediente certo! Agora espere a pizza dourar no forno.';
+        feedback.textContent = 'Ingredientes certos! Agora espere a pizza dourar no forno.';
         feedback.style.color = '#2e7d32';
         instrucaoMontagem.textContent = 'Resposta anotada! Indo ao forno...';
         tocarSom('acerto');
     } else {
-        respostaEscolhida.classList.add('errado');
-        feedback.textContent = 'Esse ingrediente não responde ao pedido. Vamos assar para conferir!';
+        necessarias.forEach(chave => {
+            const botao = [...containerIngredientes.querySelectorAll('.btn-ingrediente')]
+                .find(item => String(item.dataset.opcao) === chave);
+            if (botao && !respostasEscolhidas.includes(botao)) botao.classList.add('correto');
+        });
+        feedback.textContent = 'Faltou algum ingrediente da resposta. Vamos assar para conferir!';
         feedback.style.color = '#c0392b';
-        instrucaoMontagem.textContent = 'Ingrediente duvidoso! Indo ao forno...';
+        instrucaoMontagem.textContent = 'Resposta duvidosa! Indo ao forno...';
         registrarErro(perguntaAtual);
         tocarSom('erro');
     }
 
+    iniciarPaciencia();
     window.setTimeout(assarPizza, ESPERA_MONTAGEM);
 }
 
@@ -654,7 +692,7 @@ function finalizarForno(interrompido) {
         ultimaGorjeta = gorjeta;
         salvarDado('edupizzaria_moedas', moedasGuardadas);
         atualizarHUD();
-        registrarAcertoMateria(perguntaAtual.tipo);
+        ultimoBonusMateria = registrarAcertoMateria(perguntaAtual.tipo);
     } else {
         forno.classList.add('queimado');
         pizzaForno.style.backgroundColor = '#333';
@@ -662,9 +700,59 @@ function finalizarForno(interrompido) {
         textoForno.textContent = 'Pizza queimada!';
         pizza.classList.add('pizza-queimada');
         ultimaGorjeta = 0;
+        ultimoBonusMateria = 0;
     }
 
     window.setTimeout(prepararEntrega, ESPERA_ENTREGA);
+}
+
+function iniciarPaciencia() {
+    if (timerPaciencia) return;
+    paciencia = 100;
+    atualizarPaciencia();
+    timerPaciencia = window.setInterval(() => {
+        paciencia = Math.max(0, paciencia - 2);
+        atualizarPaciencia();
+    }, 400);
+}
+
+function atualizarPaciencia() {
+    barrasPaciencia.forEach(barra => {
+        barra.style.width = `${paciencia}%`;
+        barra.style.background = paciencia >= 65
+            ? '#4caf50'
+            : paciencia >= 35
+                ? '#f6b352'
+                : '#e74c3c';
+    });
+}
+
+function pararPaciencia() {
+    window.clearInterval(timerPaciencia);
+    timerPaciencia = null;
+}
+
+function calcularGorjeta() {
+    if (paciencia >= 60) return 5;
+    if (paciencia >= 30) return 2;
+    return 0;
+}
+
+function registrarAcertoMateria(tipo) {
+    acertosPorMateria[tipo] = (Number(acertosPorMateria[tipo]) || 0) + 1;
+    salvarDado('edupizzaria_acertos_materia', acertosPorMateria);
+
+    if (acertosPorMateria[tipo] >= 3 && !medalhasMateria.includes(tipo)) {
+        medalhasMateria.push(tipo);
+        salvarDado('edupizzaria_medalhas_materia', medalhasMateria);
+        moedas += 10;
+        moedasGuardadas += 10;
+        salvarDado('edupizzaria_moedas', moedasGuardadas);
+        atualizarHUD();
+        tocarSom('moeda');
+        return 10;
+    }
+    return 0;
 }
 
 function registrarErro(pergunta) {
@@ -681,7 +769,8 @@ function prepararEntrega() {
     if (acertou) {
         tituloEntrega.textContent = 'Pedido entregue!';
         textoEntrega.textContent = `${perguntaAtual.cliente} adorou a resposta.`
-            + (ultimaGorjeta ? ` Gorjeta: +${ultimaGorjeta} 🪙.` : '');
+            + (ultimaGorjeta ? ` Gorjeta: +${ultimaGorjeta} 🪙.` : '')
+            + (ultimoBonusMateria ? ` Medalha de matéria: +${ultimoBonusMateria} 🪙.` : '');
         dicaEntrega.classList.add('oculto');
         btnExplicacao.classList.add('oculto');
         explicacaoEntrega.textContent = perguntaAtual.explicacao;
@@ -701,7 +790,7 @@ function prepararEntrega() {
     }
     clienteEntrega.className = `cliente cliente-entrega ${acertou ? 'feliz' : 'triste'}`;
 
-    moedaGanha.textContent = acertou ? `+${10 + ultimaGorjeta} 🪙` : '+0 🪙';
+    moedaGanha.textContent = acertou ? `+${10 + ultimaGorjeta + ultimoBonusMateria} 🪙` : '+0 🪙';
     const ultimoPedido = indiceAtual >= filaDeClientes.length - 1;
     btnProximo.textContent = ultimoPedido
         ? (moedas >= metaMoedas ? 'Próximo dia' : 'Tentar dia')
@@ -805,6 +894,42 @@ function comprarDecoracao(item) {
     tocarSom('moeda');
 }
 
+function renderizarToppings() {
+    moedasDecor.textContent = moedasGuardadas;
+    listaToppings.innerHTML = '';
+
+    TOPPINGS_LOJA.forEach(item => {
+        const cartao = document.createElement('div');
+        cartao.className = 'decoracao-item';
+        const info = document.createElement('div');
+        const titulo = document.createElement('strong');
+        titulo.textContent = `${item.icone} ${item.nome}`;
+        const detalhe = document.createElement('span');
+        const comprado = toppingsDesbloqueados.includes(item.id);
+        detalhe.textContent = comprado ? 'Ingrediente desbloqueado' : `Preço: ${item.preco} moedas`;
+        info.append(titulo, detalhe);
+
+        const botao = document.createElement('button');
+        botao.className = 'btn-secundario';
+        botao.textContent = comprado ? 'Desbloqueado' : 'Desbloquear';
+        botao.disabled = comprado || moedasGuardadas < item.preco;
+        botao.addEventListener('click', () => comprarTopping(item));
+
+        cartao.append(info, botao);
+        listaToppings.appendChild(cartao);
+    });
+}
+
+function comprarTopping(item) {
+    if (toppingsDesbloqueados.includes(item.id) || moedasGuardadas < item.preco) return;
+    moedasGuardadas -= item.preco;
+    toppingsDesbloqueados.push(item.id);
+    salvarDado('edupizzaria_moedas', moedasGuardadas);
+    salvarDado('edupizzaria_toppings', toppingsDesbloqueados);
+    renderizarToppings();
+    tocarSom('moeda');
+}
+
 function alternarSom() {
     somAtivo = !somAtivo;
     salvarDado('edupizzaria_som', somAtivo);
@@ -862,6 +987,7 @@ btnExplicacao.addEventListener('click', () => {
 });
 btnCaderno.addEventListener('click', () => {
     renderizarCaderno();
+    renderizarMaterias();
     mostrarTela('caderno');
 });
 btnVoltarCaderno.addEventListener('click', () => mostrarTela('menu'));
@@ -871,6 +997,7 @@ btnLimparErros.addEventListener('click', () => {
 });
 btnDecorar.addEventListener('click', () => {
     renderizarDecoracoes();
+    renderizarToppings();
     mostrarTela('decorar');
 });
 btnVoltarDecorar.addEventListener('click', () => mostrarTela('menu'));
